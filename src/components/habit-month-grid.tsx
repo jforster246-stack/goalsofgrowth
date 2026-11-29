@@ -97,9 +97,11 @@ function HabitLabel({
   full?: boolean;
 }) {
   return (
-    <span className={cn("flex items-center gap-1.5", !full && "max-w-32")}>
+    <span className={cn("flex items-start gap-1.5", !full && "w-28 sm:w-40")}>
       {icon ? <Motif id={icon} className="size-4 shrink-0 text-olive" /> : null}
-      <span className={cn("font-serif text-xs text-black/70", !full && "truncate")}>{name}</span>
+      <span className="font-serif text-xs leading-snug text-black/70 [overflow-wrap:anywhere]">
+        {name}
+      </span>
     </span>
   );
 }

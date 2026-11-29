@@ -374,7 +374,7 @@ function ScheduledHabitsSection({
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 font-serif text-sm text-black/80">
                 {habit.icon ? <Motif id={habit.icon} className="size-4 shrink-0 text-olive" /> : null}
-                <span className="truncate">{habit.name}</span>
+                <span className="[overflow-wrap:anywhere]">{habit.name}</span>
               </span>
               <span className="mt-0.5 block font-heading text-[10px] text-black/45">
                 {from ? `From ${shortDate(from)} · ` : ""}
