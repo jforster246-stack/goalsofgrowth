@@ -86,16 +86,16 @@ function IntentionsPage() {
           />
         ) : (
           <p className="font-serif text-sm text-muted-foreground">
-            How are you feeling today? Pick what's closest — or the feeling you
-            want to shift into — and I'll give you a mantra to carry.
+            Pick the intention you want to grow into today
+and I'll give you a mantra to carry.
           </p>
         )}
 
         <p className="mt-7 font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
-          {intention ? "Choose a different feeling" : "Choose a feeling"}
+          {intention ? "Choose a different intention" : "My intentions"}
         </p>
 
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {MOODS.map((mood) => (
             <MoodCard
               key={mood.id}
