@@ -24,6 +24,7 @@ import { Route as AuthenticatedObservatoryRouteImport } from './routes/_authenti
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
 import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticated/planner'
 import { Route as AuthenticatedRoutinesRouteImport } from './routes/_authenticated/routines'
+import { Route as AuthenticatedToolsRouteImport } from './routes/_authenticated/tools'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedWinsRouteImport } from './routes/_authenticated/wins'
 import { Route as AuthenticatedAwaIndexRouteImport } from './routes/_authenticated/awa.index'
@@ -112,6 +113,11 @@ const AuthenticatedRoutinesRoute = AuthenticatedRoutinesRouteImport.update({
   path: '/routines',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedToolsRoute = AuthenticatedToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/overview': typeof AuthenticatedOverviewRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/routines': typeof AuthenticatedRoutinesRouteWithChildren
+  '/tools': typeof AuthenticatedToolsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/wins': typeof AuthenticatedWinsRoute
   '/awa/$hobbyId': typeof AuthenticatedAwaHobbyIdRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByTo {
   '/observatory': typeof AuthenticatedObservatoryRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/planner': typeof AuthenticatedPlannerRoute
+  '/tools': typeof AuthenticatedToolsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/wins': typeof AuthenticatedWinsRoute
   '/awa/$hobbyId': typeof AuthenticatedAwaHobbyIdRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
   '/_authenticated/routines': typeof AuthenticatedRoutinesRouteWithChildren
+  '/_authenticated/tools': typeof AuthenticatedToolsRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/wins': typeof AuthenticatedWinsRoute
   '/_authenticated/awa/$hobbyId': typeof AuthenticatedAwaHobbyIdRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/overview'
     | '/planner'
     | '/routines'
+    | '/tools'
     | '/welcome'
     | '/wins'
     | '/awa/$hobbyId'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/observatory'
     | '/overview'
     | '/planner'
+    | '/tools'
     | '/welcome'
     | '/wins'
     | '/awa/$hobbyId'
@@ -330,6 +341,7 @@ export interface FileRouteTypes {
     | '/_authenticated/overview'
     | '/_authenticated/planner'
     | '/_authenticated/routines'
+    | '/_authenticated/tools'
     | '/_authenticated/welcome'
     | '/_authenticated/wins'
     | '/_authenticated/awa/$hobbyId'
@@ -455,6 +467,13 @@ declare module '@tanstack/react-router' {
       path: '/routines'
       fullPath: '/routines'
       preLoaderRoute: typeof AuthenticatedRoutinesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tools': {
+      id: '/_authenticated/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof AuthenticatedToolsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/welcome': {
@@ -617,6 +636,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOverviewRoute: typeof AuthenticatedOverviewRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
   AuthenticatedRoutinesRoute: typeof AuthenticatedRoutinesRouteWithChildren
+  AuthenticatedToolsRoute: typeof AuthenticatedToolsRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedWinsRoute: typeof AuthenticatedWinsRoute
 }
@@ -634,6 +654,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOverviewRoute: AuthenticatedOverviewRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
   AuthenticatedRoutinesRoute: AuthenticatedRoutinesRouteWithChildren,
+  AuthenticatedToolsRoute: AuthenticatedToolsRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedWinsRoute: AuthenticatedWinsRoute,
 }

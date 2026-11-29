@@ -7,6 +7,7 @@ import {
   Brain,
   Check,
   Ellipsis,
+  HeartHandshake,
   House,
   ListChecks,
   Repeat,
@@ -300,6 +301,7 @@ function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
           <SideLink to="/finance" icon={Wallet} label="Finance planner" />
           <SideLink to="/awa" icon={Armchair} label="A While Away (Hobbies)" />
           <SideLink to="/bucketlist" icon={Mountain} label="Bucket List 2027" />
+          <SideLink to="/tools" icon={HeartHandshake} label="Mental health tools" />
         </SideSection>
       </nav>
 
@@ -364,6 +366,7 @@ const BOTTOM_MORE: NavItem[] = [
   { to: "/finance", icon: Wallet, label: "Finance planner" },
   { to: "/awa", icon: Armchair, label: "A While Away (Hobbies)" },
   { to: "/bucketlist", icon: Mountain, label: "Bucket List 2027" },
+  { to: "/tools", icon: HeartHandshake, label: "Mental health tools" },
 ];
 
 function BottomNav({ onOpenSettings }: { onOpenSettings: () => void }) {
