@@ -30,12 +30,12 @@ export const Route = createFileRoute("/_authenticated/goals/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(goalsQueryOptions),
   head: () => ({
     meta: [
-      { title: "Your dreams - Moongrove" },
+      { title: "Your big dreams - Moongrove" },
       {
         name: "description",
         content: "Every dream you're growing, with its progress and the very next small step.",
       },
-      { property: "og:title", content: "Your dreams - Moongrove" },
+      { property: "og:title", content: "Your big dreams - Moongrove" },
       { property: "og:description", content: "Every dream you're growing, with its progress and the very next small step." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -116,7 +116,7 @@ function GoalsListPage() {
   const compact = view === "grid" && isMobile;
 
   return (
-    <AppShell title="All dreams" titleLeft hideSettings right={<StampPill />}>
+    <AppShell title="Big Dreams" titleLeft hideSettings right={<StampPill />}>
       {goals.length === 0 ? (
         <div className="mt-6 rounded-2xl bg-white p-8 text-center shadow-sm">
           <p className="font-heading text-base text-black">No dreams yet</p>

@@ -288,7 +288,7 @@ function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
 
         <SideSection title="Check in daily">
           <SideLink to="/habits" icon={Repeat} label="Habits" />
-          <SideLink to="/goals" icon={Target} label="Dreams" />
+          <SideLink to="/goals" icon={Target} label="Big Dreams" />
           <SideLink to="/intentions" icon={Sparkles} label="Intentions" />
           <MorningPagesLink />
         </SideSection>
@@ -353,7 +353,7 @@ const BOTTOM_PRIMARY: NavItem[] = [
   { to: "/overview", icon: House, label: "Home" },
   { to: "/gallery", icon: Sparkle, label: "My Moongrove", className: "max-md:hidden" },
   { to: "/habits", icon: Repeat, label: "Habits" },
-  { to: "/goals", icon: Target, label: "Dreams" },
+  { to: "/goals", icon: Target, label: "Big Dreams" },
 ];
 const BOTTOM_MORE: NavItem[] = [
   { to: "/intentions", icon: Sparkles, label: "Intentions" },
