@@ -5,6 +5,8 @@ import { isHabitDueToday } from "@/lib/habit-schedule";
 import { mondayWeek } from "@/lib/week-dates";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+import { HABIT_AREA_KEYS } from "./habit-areas";
+const areaSchema = z.enum(HABIT_AREA_KEYS).nullable().optional();
 const timeOfDaySchema = z.enum(["morning", "afternoon", "evening"]);
 const frequencySchema = z.enum([
   "daily",
@@ -202,7 +204,7 @@ export const listHabitMonth = createServerFn({ method: "GET" })
     const [habitsResult, completionsResult] = await Promise.all([
       context.supabase
         .from("habits")
-        .select("id, name, time_of_day, icon")
+        .select("id, name, time_of_day, icon, area")
         .order("position", { ascending: true })
         .order("created_at", { ascending: true }),
       context.supabase
@@ -232,6 +234,7 @@ export const listHabitMonth = createServerFn({ method: "GET" })
         name: h.name,
         time_of_day: h.time_of_day,
         icon: h.icon,
+        area: h.area,
         days: [...(byHabit.get(h.id) ?? [])].sort((a, b) => a - b),
       })),
     };
@@ -250,7 +253,7 @@ export const listHabitRange = createServerFn({ method: "GET" })
     const [habitsResult, completionsResult] = await Promise.all([
       context.supabase
         .from("habits")
-        .select("id, name, time_of_day, icon")
+        .select("id, name, time_of_day, icon, area")
         .order("position", { ascending: true })
         .order("created_at", { ascending: true }),
       context.supabase
@@ -276,6 +279,7 @@ export const listHabitRange = createServerFn({ method: "GET" })
         name: h.name,
         time_of_day: h.time_of_day,
         icon: h.icon,
+        area: h.area,
         days: [...(byHabit.get(h.id) ?? [])],
       })),
     };
@@ -313,6 +317,7 @@ export const createHabit = createServerFn({ method: "POST" })
         reason: z.string().trim().max(2000).optional(),
         icon: z.string().trim().max(40).optional(),
         startDate: dateSchema.nullable().optional(),
+        area: areaSchema,
       })
       .parse(data),
   )
@@ -338,6 +343,7 @@ export const createHabit = createServerFn({ method: "POST" })
         reason: data.reason ?? null,
         icon: data.icon || null,
         start_date: data.startDate ?? null,
+        area: data.area ?? null,
         position,
         user_id: context.userId,
       })
@@ -361,6 +367,7 @@ export const updateHabit = createServerFn({ method: "POST" })
         reason: z.string().trim().max(2000).optional(),
         icon: z.string().trim().max(40).optional(),
         startDate: dateSchema.nullable().optional(),
+        area: areaSchema,
       })
       .parse(data),
   )
@@ -374,7 +381,9 @@ export const updateHabit = createServerFn({ method: "POST" })
       reason?: string;
       icon?: string | null;
       start_date?: string | null;
+      area?: string | null;
     } = {};
+    if (data.area !== undefined) fields.area = data.area;
     if (data.startDate !== undefined) fields.start_date = data.startDate;
     if (data.name !== undefined) fields.name = data.name;
     if (data.timeOfDay !== undefined) fields.time_of_day = data.timeOfDay;

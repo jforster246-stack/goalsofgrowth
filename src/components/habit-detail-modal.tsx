@@ -26,6 +26,7 @@ export type HabitFull = {
   reason: string | null;
   icon: string | null;
   start_date?: string | null;
+  area?: string | null;
   done: boolean;
 };
 
@@ -140,6 +141,7 @@ export function HabitDetailModal({
     reason: habit.reason,
     icon: habit.icon,
     start_date: habit.start_date ?? null,
+    area: habit.area ?? null,
   };
 
   return (

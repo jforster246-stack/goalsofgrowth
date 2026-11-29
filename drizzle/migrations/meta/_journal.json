@@ -386,6 +386,13 @@
       "when": 1795728963807,
       "tag": "0054_account_weekly_reset_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1795985887797,
+      "tag": "0055_habit_area",
+      "breakpoints": true
     }
   ]
 }

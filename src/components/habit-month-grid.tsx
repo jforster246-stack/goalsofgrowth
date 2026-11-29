@@ -12,7 +12,23 @@ import { localToday } from "@/components/goal-ui";
 import { Motif } from "@/components/motif-icons";
 import { Loading } from "@/components/loading";
 import { cn } from "@/lib/utils";
+import { HABIT_AREAS } from "@/lib/habit-areas";
 
+/** Habits grouped by area of life in the fixed area order; unsorted ones last. */
+function groupByArea<T extends { area?: string | null }>(habits: T[]) {
+  const groups = HABIT_AREAS.map((a) => ({
+    key: a.key as string,
+    label: a.label as string,
+    habits: habits.filter((h) => h.area === a.key),
+  }));
+  const known = new Set<string>(HABIT_AREAS.map((a) => a.key));
+  groups.push({
+    key: "other",
+    label: "Other",
+    habits: habits.filter((h) => !h.area || !known.has(h.area)),
+  });
+  return groups.filter((g) => g.habits.length > 0);
+}
 
 const TIME_TEXT: Record<string, string> = {
   morning: "text-gold-deep",
@@ -221,9 +237,7 @@ function NavBar({
       >
         <ChevronLeft className="size-4 text-olive" strokeWidth={2} />
       </button>
-      <span className="min-w-36 text-center font-heading text-xs text-black/60">
-        {label}
-      </span>
+      <span className="min-w-36 text-center font-heading text-xs text-black/60">{label}</span>
       <button
         type="button"
         aria-label="Next"
@@ -296,39 +310,49 @@ function MonthView({
               </tr>
             </thead>
             <tbody>
-              {[...data.habits]
-                .sort((a, b) => b.days.length - a.days.length)
-                .map((habit) => {
-                  const done = new Set(habit.days);
-                  return (
-                    <tr key={habit.id}>
-                      <td className="sticky left-0 bg-white pr-2">
-                        <HabitLabel icon={habit.icon} name={habit.name} />
-                      </td>
-                      {Array.from({ length: data.days }, (_, i) => i + 1).map((day) => {
-                        const isFuture = isCurrentMonth && todayDay !== null && day > todayDay;
-                        const date = `${month}-${pad(day)}`;
-                        return (
-                          <td key={day}>
-                            <DayDot
-                              done={done.has(day)}
-                              time={habit.time_of_day}
-                              isToday={day === todayDay}
-                              disabled={isFuture || toggle.isPending}
-                              onClick={() =>
-                                toggle.mutate({ id: habit.id, date, done: !done.has(day) })
-                              }
-                              label={`${habit.name}, ${date}`}
-                            />
-                          </td>
-                        );
-                      })}
-                      <td className="pl-1 text-right font-mono text-[10px] text-black/50">
-                        {habit.days.length}
-                      </td>
-                    </tr>
-                  );
-                })}
+              {groupByArea([...data.habits].sort((a, b) => b.days.length - a.days.length)).flatMap(
+                (group) => [
+                  <tr key={`area-${group.key}`}>
+                    <td
+                      colSpan={data.days + 2}
+                      className="sticky left-0 bg-white pt-3 font-heading text-xs text-olive"
+                    >
+                      {group.label}
+                    </td>
+                  </tr>,
+                  ...group.habits.map((habit) => {
+                    const done = new Set(habit.days);
+                    return (
+                      <tr key={habit.id}>
+                        <td className="sticky left-0 bg-white pr-2">
+                          <HabitLabel icon={habit.icon} name={habit.name} />
+                        </td>
+                        {Array.from({ length: data.days }, (_, i) => i + 1).map((day) => {
+                          const isFuture = isCurrentMonth && todayDay !== null && day > todayDay;
+                          const date = `${month}-${pad(day)}`;
+                          return (
+                            <td key={day}>
+                              <DayDot
+                                done={done.has(day)}
+                                time={habit.time_of_day}
+                                isToday={day === todayDay}
+                                disabled={isFuture || toggle.isPending}
+                                onClick={() =>
+                                  toggle.mutate({ id: habit.id, date, done: !done.has(day) })
+                                }
+                                label={`${habit.name}, ${date}`}
+                              />
+                            </td>
+                          );
+                        })}
+                        <td className="pl-1 text-right font-mono text-[10px] text-black/50">
+                          {habit.days.length}
+                        </td>
+                      </tr>
+                    );
+                  }),
+                ],
+              )}
             </tbody>
           </table>
         )}
@@ -421,46 +445,51 @@ function WeekView({
             </div>
 
             {/* One row per habit, separated by a hairline. */}
-            {sorted.map((habit, ri) => {
-              const done = new Set(habit.days);
-              return (
-                <div
-                  key={habit.id}
-                  className={cn(
-                    "flex items-center py-1.5 sm:py-2",
-                    ri < sorted.length - 1 && "border-b border-black/10",
-                  )}
-                >
-                  <div className="min-w-0 flex-1 pr-3">
-                    <HabitLabel icon={habit.icon} name={habit.name} full />
-                  </div>
-                  <div className="grid w-[196px] shrink-0 grid-cols-7 sm:w-[266px]">
-                    {dates.map((date) => {
-                      const isFuture = date > today;
-                      return (
-                        <div key={date} className="flex justify-center">
-                          <DayDot
-                            done={done.has(date)}
-                            time={habit.time_of_day}
-                            isToday={date === today}
-                            big
-                            disabled={isFuture || toggle.isPending}
-                            onClick={() =>
-                              toggle.mutate({
-                                id: habit.id,
-                                date,
-                                done: !done.has(date),
-                              })
-                            }
-                            label={`${habit.name}, ${date}`}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
+            {groupByArea(sorted).map((group) => (
+              <div key={group.key}>
+                <p className="pt-3 font-heading text-xs text-olive">{group.label}</p>
+                {group.habits.map((habit, ri) => {
+                  const done = new Set(habit.days);
+                  return (
+                    <div
+                      key={habit.id}
+                      className={cn(
+                        "flex items-center py-1.5 sm:py-2",
+                        ri < group.habits.length - 1 && "border-b border-black/10",
+                      )}
+                    >
+                      <div className="min-w-0 flex-1 pr-3">
+                        <HabitLabel icon={habit.icon} name={habit.name} full />
+                      </div>
+                      <div className="grid w-[196px] shrink-0 grid-cols-7 sm:w-[266px]">
+                        {dates.map((date) => {
+                          const isFuture = date > today;
+                          return (
+                            <div key={date} className="flex justify-center">
+                              <DayDot
+                                done={done.has(date)}
+                                time={habit.time_of_day}
+                                isToday={date === today}
+                                big
+                                disabled={isFuture || toggle.isPending}
+                                onClick={() =>
+                                  toggle.mutate({
+                                    id: habit.id,
+                                    date,
+                                    done: !done.has(date),
+                                  })
+                                }
+                                label={`${habit.name}, ${date}`}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         )}
       </div>

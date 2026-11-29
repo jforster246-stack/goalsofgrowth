@@ -454,6 +454,7 @@ export type Database = {
       }
       habits: {
         Row: {
+          area: string | null
           created_at: string
           days_of_week: string | null
           frequency: string
@@ -468,6 +469,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          area?: string | null
           created_at?: string
           days_of_week?: string | null
           frequency?: string
@@ -482,6 +484,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          area?: string | null
           created_at?: string
           days_of_week?: string | null
           frequency?: string

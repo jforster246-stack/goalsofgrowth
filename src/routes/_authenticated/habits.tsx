@@ -47,6 +47,7 @@ type Habit = {
   icon: string | null;
   created_at: string;
   start_date: string | null;
+  area?: string | null;
   done: boolean;
   week?: boolean[];
 };

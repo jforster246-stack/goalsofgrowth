@@ -6,6 +6,7 @@ import { parseDays, type Frequency } from "@/lib/habit-schedule";
 import { createHabit, deleteHabit, updateHabit } from "@/lib/habits.functions";
 import { IconPicker } from "@/components/icon-picker";
 import { cn } from "@/lib/utils";
+import { HABIT_AREAS, type HabitArea } from "@/lib/habit-areas";
 
 export type EditableHabit = {
   id: string;
@@ -17,6 +18,7 @@ export type EditableHabit = {
   reason: string | null;
   icon?: string | null;
   start_date?: string | null;
+  area?: string | null;
 };
 
 const TIMES: { key: HabitTime; label: string; Icon: typeof Sun; activeBg: string }[] = [
@@ -106,6 +108,9 @@ export function HabitFormModal({
   const [reason, setReason] = useState(habit?.reason ?? "");
   const [icon, setIcon] = useState<string | null>(habit?.icon ?? null);
   const [startDate, setStartDate] = useState<string>(habit?.start_date ?? "");
+  const [area, setArea] = useState<HabitArea | null>(
+    (habit?.area as HabitArea | null | undefined) ?? null,
+  );
   const periodic = frequency === "interval" || frequency === "weekly";
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["habits"] });
@@ -130,6 +135,7 @@ export function HabitFormModal({
             reason: trimmedReason,
             icon: icon ?? "",
             startDate: periodic && startDate ? startDate : null,
+            area,
           },
         });
       } else {
@@ -143,6 +149,7 @@ export function HabitFormModal({
             ...(trimmedReason ? { reason: trimmedReason } : {}),
             ...(icon ? { icon } : {}),
             ...(periodic && startDate ? { startDate } : {}),
+            ...(area ? { area } : {}),
           },
         });
       }
@@ -233,6 +240,28 @@ export function HabitFormModal({
               >
                 <t.Icon className="size-4" strokeWidth={2} />
                 {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Area of life */}
+        <p className="mt-5 font-heading text-sm text-olive">Area of life</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {HABIT_AREAS.map((a) => {
+            const active = area === a.key;
+            return (
+              <button
+                key={a.key}
+                type="button"
+                onClick={() => setArea(active ? null : a.key)}
+                aria-pressed={active}
+                className={cn(
+                  "rounded-full px-3 py-1.5 font-heading text-xs transition-colors",
+                  active ? "bg-olive text-white" : "bg-black/5 text-black/50",
+                )}
+              >
+                {a.label}
               </button>
             );
           })}
