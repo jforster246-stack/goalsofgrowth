@@ -13,10 +13,11 @@ import { Motif } from "@/components/motif-icons";
 import { Loading } from "@/components/loading";
 import { cn } from "@/lib/utils";
 
-const TIME_CELL: Record<string, string> = {
-  morning: "bg-gold-deep",
-  afternoon: "bg-clay-deep",
-  evening: "bg-olive",
+
+const TIME_TEXT: Record<string, string> = {
+  morning: "text-gold-deep",
+  afternoon: "text-clay-deep",
+  evening: "text-olive",
 };
 
 const MONTH_NAMES = [
@@ -87,7 +88,7 @@ function HabitLabel({
   );
 }
 
-/** A tinted, tappable completion cell — a tall vertical pill. */
+/** A tinted, tappable completion cell — a star that fills in when done. */
 function DayDot({
   done,
   time,
@@ -113,17 +114,22 @@ function DayDot({
       aria-label={label}
       className="grid place-items-center p-px enabled:cursor-pointer disabled:cursor-default"
     >
-      <span
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
         className={cn(
-          "rounded-full transition-colors",
-          big ? "h-8 w-3.5 sm:h-9 sm:w-4" : "h-5 w-2.5",
-          done ? (TIME_CELL[time] ?? "bg-olive") : "bg-black/[0.07]",
-          // In the week view today is marked by the column frame, so the small
-          // month pills keep the ring; the big week pills don't.
-          !big && isToday && "ring-1 ring-focus ring-offset-1",
+          "transition-colors",
+          big ? "size-8 sm:size-9" : "size-5",
+          done ? (TIME_TEXT[time] ?? "text-olive") : "text-black/[0.12]",
+          !big && isToday && "rounded-full ring-1 ring-focus",
           disabled && !done && "opacity-40",
         )}
-      />
+      >
+        <path
+          fill="currentColor"
+          d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"
+        />
+      </svg>
     </button>
   );
 }
