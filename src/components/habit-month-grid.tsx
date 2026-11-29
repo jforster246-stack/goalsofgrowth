@@ -13,28 +13,11 @@ import { localToday } from "@/components/goal-ui";
 import { Motif } from "@/components/motif-icons";
 import { Loading } from "@/components/loading";
 import { cn } from "@/lib/utils";
+import { groupHabits, habitGroupOptions, type HabitGrouping } from "@/lib/habit-groups";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const TIME_GROUPS = [
-  { key: "morning", label: "Morning" },
-  { key: "afternoon", label: "Afternoon" },
-  { key: "evening", label: "Evening" },
-] as const;
-
-/** Habits grouped by time of day (morning, afternoon, evening); anything else last. */
-function groupByTime<T extends { time_of_day?: string | null }>(habits: T[]) {
-  const groups: { key: string; label: string; habits: T[] }[] = TIME_GROUPS.map((t) => ({
-    key: t.key,
-    label: t.label,
-    habits: habits.filter((h) => h.time_of_day === t.key),
-  }));
-  const known = new Set<string>(TIME_GROUPS.map((t) => t.key));
-  groups.push({
-    key: "other",
-    label: "Other",
-    habits: habits.filter((h) => !h.time_of_day || !known.has(h.time_of_day)),
-  });
-  return groups.filter((g) => g.habits.length > 0);
-}
+type GroupingProps = { grouping: HabitGrouping; filter: string };
 
 const TIME_TEXT: Record<string, string> = {
   morning: "text-gold-deep",
@@ -143,6 +126,8 @@ export function HabitMonthGrid() {
   const [view, setView] = useState<"days" | "week">("days");
   const [daysOffset, setDaysOffset] = useState(0);
   const [weekOffset, setWeekOffset] = useState(0);
+  const [grouping, setGrouping] = useState<HabitGrouping>("time");
+  const [filter, setFilter] = useState("all");
   const queryClient = useQueryClient();
 
   const toggle = useMutation({
@@ -189,10 +174,31 @@ export function HabitMonthGrid() {
         </div>
       </div>
 
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <div className="flex gap-1 rounded-md bg-muted p-1" role="group" aria-label="Group habits by">
+          {([{ key: "time", label: "Time of day" }, { key: "category", label: "Category" }] as const).map((option) => (
+            <Button key={option.key} size="sm" variant={grouping === option.key ? "default" : "ghost"}
+              aria-pressed={grouping === option.key}
+              onClick={() => { setGrouping(option.key); setFilter("all"); }}>
+              {option.label}
+            </Button>
+          ))}
+        </div>
+        <Select value={filter} onValueChange={setFilter}>
+          <SelectTrigger aria-label={grouping === "time" ? "Filter by time of day" : "Filter by category"} className="w-full bg-background sm:w-52">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{grouping === "time" ? "All times of day" : "All categories"}</SelectItem>
+            {habitGroupOptions(grouping).map((option) => <SelectItem key={option.key} value={option.key}>{option.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
       {view === "days" ? (
-        <WindowView offset={daysOffset} setOffset={setDaysOffset} toggle={toggle} />
+        <WindowView offset={daysOffset} setOffset={setDaysOffset} toggle={toggle} grouping={grouping} filter={filter} />
       ) : (
-        <WeekView offset={weekOffset} setOffset={setWeekOffset} toggle={toggle} />
+        <WeekView offset={weekOffset} setOffset={setWeekOffset} toggle={toggle} grouping={grouping} filter={filter} />
       )}
 
       <p className="mt-2 font-serif text-xs text-black/40">
@@ -246,11 +252,13 @@ function WindowView({
   offset,
   setOffset,
   toggle,
+  grouping,
+  filter,
 }: {
   offset: number;
   setOffset: (fn: (o: number) => number) => void;
   toggle: Toggle;
-}) {
+} & GroupingProps) {
   const today = localToday();
   const dates = useMemo(() => habitWindowDates(today, offset), [today, offset]);
   const start = dates[0]!;
@@ -261,6 +269,8 @@ function WindowView({
     queryKey: ["habit-range", start, end],
     queryFn: () => fetchRange({ data: { start, end } }),
   });
+
+  const groups = groupHabits(data ? [...data.habits].sort((a, b) => b.days.length - a.days.length) : [], grouping, filter);
 
   return (
     <>
@@ -273,9 +283,9 @@ function WindowView({
       <div className="mt-3 overflow-x-auto rounded-2xl bg-white p-4 shadow-sm">
         {isPending || !data ? (
           <Loading />
-        ) : data.habits.length === 0 ? (
+        ) : groups.length === 0 ? (
           <p className="py-4 text-center font-serif text-sm text-black/40">
-            No habits to track yet.
+            {data.habits.length === 0 ? "No habits to track yet." : "No habits in this group."}
           </p>
         ) : (
           <table className="w-full border-separate border-spacing-x-0.5 border-spacing-y-1">
@@ -299,7 +309,7 @@ function WindowView({
               </tr>
             </thead>
             <tbody>
-              {groupByTime([...data.habits].sort((a, b) => b.days.length - a.days.length)).flatMap(
+              {groups.flatMap(
                 (group) => [
                   <tr key={`time-${group.key}`}>
                     <td
@@ -355,11 +365,13 @@ function WeekView({
   offset,
   setOffset,
   toggle,
+  grouping,
+  filter,
 }: {
   offset: number;
   setOffset: (fn: (o: number) => number) => void;
   toggle: Toggle;
-}) {
+} & GroupingProps) {
   const dates = useMemo(() => weekDates(offset), [offset]);
   const start = dates[0]!;
   const end = dates[6]!;
@@ -380,6 +392,7 @@ function WeekView({
 
   const todayIdx = dates.indexOf(today); // -1 when viewing another week
   const sorted = data ? [...data.habits].sort((a, b) => b.days.length - a.days.length) : [];
+  const groups = groupHabits(sorted, grouping, filter);
 
   return (
     <>
@@ -392,12 +405,12 @@ function WeekView({
       <div className="mt-3 overflow-x-auto rounded-2xl bg-white p-4 shadow-sm sm:p-5">
         {isPending || !data ? (
           <Loading />
-        ) : data.habits.length === 0 ? (
+        ) : groups.length === 0 ? (
           <p className="py-4 text-center font-serif text-sm text-black/40">
-            No habits to track yet.
+            {data.habits.length === 0 ? "No habits to track yet." : "No habits in this group."}
           </p>
         ) : (
-          <div className="relative">
+          <div className="relative min-w-max">
             {/* Today's column, framed from the header through the last row.
                 Positioned as a fraction of the (responsive) day strip so it
                 stays aligned at any width. */}
@@ -435,7 +448,7 @@ function WeekView({
             </div>
 
             {/* One row per habit, separated by a hairline. */}
-            {groupByTime(sorted).map((group) => (
+            {groups.map((group) => (
               <div key={group.key}>
                 <p className="pt-3 font-heading text-xs text-olive">{group.label}</p>
                 {group.habits.map((habit, ri) => {
