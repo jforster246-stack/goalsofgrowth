@@ -72,18 +72,14 @@ function weekDates(offset: number): string[] {
 function HabitLabel({
   icon,
   name,
-  full = false,
 }: {
   icon: string | null;
   name: string;
-  full?: boolean;
 }) {
   return (
-    <span className={cn("flex items-start gap-1.5", !full && "w-28 sm:w-40")}>
+    <span className="flex items-start gap-1.5 whitespace-nowrap">
       {icon ? <Motif id={icon} className="size-4 shrink-0 text-olive" /> : null}
-      <span className="font-serif text-xs leading-snug text-black/70 [overflow-wrap:anywhere]">
-        {name}
-      </span>
+      <span className="font-serif text-xs leading-snug text-black/70">{name}</span>
     </span>
   );
 }
@@ -280,7 +276,7 @@ function WindowView({
           <table className="w-full border-separate border-spacing-x-0.5 border-spacing-y-1">
             <thead>
               <tr>
-                <th className="sticky left-0 bg-white" />
+                <th className="sticky left-0 w-px bg-white" />
                 {dates.map((date) => (
                   <th
                     key={date}
@@ -312,7 +308,7 @@ function WindowView({
                     const done = new Set(habit.days);
                     return (
                       <tr key={habit.id}>
-                        <td className="sticky left-0 bg-white pr-2">
+                        <td className="sticky left-0 w-px bg-white pr-2">
                           <HabitLabel icon={habit.icon} name={habit.name} />
                         </td>
                         {dates.map((date) => (
@@ -388,7 +384,7 @@ function WeekView({
         onNext={() => setOffset((o) => o + 1)}
         nextDisabled={offset >= 0}
       />
-      <div className="mt-3 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+      <div className="mt-3 overflow-x-auto rounded-2xl bg-white p-4 shadow-sm sm:p-5">
         {isPending || !data ? (
           <Loading />
         ) : data.habits.length === 0 ? (
@@ -448,7 +444,7 @@ function WeekView({
                       )}
                     >
                       <div className="min-w-0 flex-1 pr-3">
-                        <HabitLabel icon={habit.icon} name={habit.name} full />
+                        <HabitLabel icon={habit.icon} name={habit.name} />
                       </div>
                       <div className="grid w-[196px] shrink-0 grid-cols-7 sm:w-[266px]">
                         {dates.map((date) => {
