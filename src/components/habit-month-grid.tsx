@@ -7,7 +7,8 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, ChevronRight, Grid3X3 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { listHabitMonth, listHabitRange, toggleHabit } from "@/lib/habits.functions";
+import { listHabitRange, toggleHabit } from "@/lib/habits.functions";
+import { habitWindowDates, TRACKER_WINDOW_DAYS } from "@/lib/habit-window";
 import { localToday } from "@/components/goal-ui";
 import { Motif } from "@/components/motif-icons";
 import { Loading } from "@/components/loading";
@@ -36,20 +37,6 @@ const TIME_TEXT: Record<string, string> = {
   evening: "text-olive",
 };
 
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
 const MONTH_ABBR = [
   "Jan",
   "Feb",
@@ -70,11 +57,6 @@ type Toggle = UseMutationResult<unknown, unknown, { id: string; date: string; do
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
-}
-function monthKey(offset: number): string {
-  const now = new Date();
-  const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 }
 function weekDates(offset: number): string[] {
   const now = new Date();
@@ -153,12 +135,12 @@ function DayDot({
 }
 
 /**
- * Habit tracker with a Month or Week view. One row per habit, one dot per day;
+ * Habit tracker with a 15-day or Week view. One row per habit, one dot per day;
  * tap any past day to tick it off or undo it.
  */
 export function HabitMonthGrid() {
-  const [view, setView] = useState<"month" | "week">("month");
-  const [monthOffset, setMonthOffset] = useState(0);
+  const [view, setView] = useState<"days" | "week">("days");
+  const [daysOffset, setDaysOffset] = useState(0);
   const [weekOffset, setWeekOffset] = useState(0);
   const queryClient = useQueryClient();
 
@@ -167,7 +149,6 @@ export function HabitMonthGrid() {
       toggleHabit({ data: { id: v.id, done: v.done, today: v.date } }),
     onSuccess: () => {
       for (const key of [
-        ["habit-month"],
         ["habit-range"],
         ["habits"],
         ["habit-streaks"],
@@ -188,24 +169,27 @@ export function HabitMonthGrid() {
           <p className="font-heading text-sm text-olive">Tracker</p>
         </div>
         <div className="flex rounded-full bg-black/5 p-0.5 font-heading text-[11px]">
-          {(["week", "month"] as const).map((v) => (
+          {([
+            { key: "week", label: "week" },
+            { key: "days", label: `${TRACKER_WINDOW_DAYS} days` },
+          ] as const).map((v) => (
             <button
-              key={v}
+              key={v.key}
               type="button"
-              onClick={() => setView(v)}
+              onClick={() => setView(v.key)}
               className={cn(
                 "rounded-full px-3 py-1 transition-colors",
-                view === v ? "bg-white text-olive shadow-sm" : "text-black/45",
+                view === v.key ? "bg-white text-olive shadow-sm" : "text-black/45",
               )}
             >
-              {v}
+              {v.label}
             </button>
           ))}
         </div>
       </div>
 
-      {view === "month" ? (
-        <MonthView offset={monthOffset} setOffset={setMonthOffset} toggle={toggle} />
+      {view === "days" ? (
+        <WindowView offset={daysOffset} setOffset={setDaysOffset} toggle={toggle} />
       ) : (
         <WeekView offset={weekOffset} setOffset={setWeekOffset} toggle={toggle} />
       )}
@@ -253,7 +237,11 @@ function NavBar({
   );
 }
 
-function MonthView({
+/**
+ * The full tracker: the last 15 days, today in the last column. Paging back
+ * shows the 15 days before those.
+ */
+function WindowView({
   offset,
   setOffset,
   toggle,
@@ -262,26 +250,24 @@ function MonthView({
   setOffset: (fn: (o: number) => number) => void;
   toggle: Toggle;
 }) {
-  const month = monthKey(offset);
-  const fetchMonth = useServerFn(listHabitMonth);
-  const { data, isPending } = useQuery({
-    queryKey: ["habit-month", month],
-    queryFn: () => fetchMonth({ data: { month } }),
-  });
-
   const today = localToday();
-  const [year, mon] = month.split("-").map(Number) as [number, number];
-  const label = `${MONTH_NAMES[mon - 1]} ${year}`;
-  const isCurrentMonth = month === today.slice(0, 7);
-  const todayDay = isCurrentMonth ? Number(today.slice(8, 10)) : null;
+  const dates = useMemo(() => habitWindowDates(today, offset), [today, offset]);
+  const start = dates[0]!;
+  const end = dates[dates.length - 1]!;
+
+  const fetchRange = useServerFn(listHabitRange);
+  const { data, isPending } = useQuery({
+    queryKey: ["habit-range", start, end],
+    queryFn: () => fetchRange({ data: { start, end } }),
+  });
 
   return (
     <>
       <NavBar
-        label={label}
-        onPrev={() => setOffset((o) => o - 1)}
-        onNext={() => setOffset((o) => o + 1)}
-        nextDisabled={offset >= 0}
+        label={`${dayLabel(start)} – ${dayLabel(end)}`}
+        onPrev={() => setOffset((o) => o + 1)}
+        onNext={() => setOffset((o) => Math.max(0, o - 1))}
+        nextDisabled={offset <= 0}
       />
       <div className="mt-3 overflow-x-auto rounded-2xl bg-white p-4 shadow-sm">
         {isPending || !data ? (
@@ -295,15 +281,15 @@ function MonthView({
             <thead>
               <tr>
                 <th className="sticky left-0 bg-white" />
-                {Array.from({ length: data.days }, (_, i) => i + 1).map((day) => (
+                {dates.map((date) => (
                   <th
-                    key={day}
+                    key={date}
                     className={cn(
                       "min-w-4 text-center font-mono text-[10px] font-normal",
-                      day === todayDay ? "text-focus" : "text-black/35",
+                      date === today ? "text-focus" : "text-black/35",
                     )}
                   >
-                    {day}
+                    {Number(date.slice(8, 10))}
                   </th>
                 ))}
                 <th className="pl-1 text-right font-mono text-[10px] font-normal text-black/35">
@@ -316,7 +302,7 @@ function MonthView({
                 (group) => [
                   <tr key={`area-${group.key}`}>
                     <td
-                      colSpan={data.days + 2}
+                      colSpan={dates.length + 2}
                       className="sticky left-0 bg-white pt-3 font-heading text-xs text-olive"
                     >
                       {group.label}
@@ -329,24 +315,20 @@ function MonthView({
                         <td className="sticky left-0 bg-white pr-2">
                           <HabitLabel icon={habit.icon} name={habit.name} />
                         </td>
-                        {Array.from({ length: data.days }, (_, i) => i + 1).map((day) => {
-                          const isFuture = isCurrentMonth && todayDay !== null && day > todayDay;
-                          const date = `${month}-${pad(day)}`;
-                          return (
-                            <td key={day}>
-                              <DayDot
-                                done={done.has(day)}
-                                time={habit.time_of_day}
-                                isToday={day === todayDay}
-                                disabled={isFuture || toggle.isPending}
-                                onClick={() =>
-                                  toggle.mutate({ id: habit.id, date, done: !done.has(day) })
-                                }
-                                label={`${habit.name}, ${date}`}
-                              />
-                            </td>
-                          );
-                        })}
+                        {dates.map((date) => (
+                          <td key={date}>
+                            <DayDot
+                              done={done.has(date)}
+                              time={habit.time_of_day}
+                              isToday={date === today}
+                              disabled={toggle.isPending}
+                              onClick={() =>
+                                toggle.mutate({ id: habit.id, date, done: !done.has(date) })
+                              }
+                              label={`${habit.name}, ${date}`}
+                            />
+                          </td>
+                        ))}
                         <td className="pl-1 text-right font-mono text-[10px] text-black/50">
                           {habit.days.length}
                         </td>
@@ -361,6 +343,11 @@ function MonthView({
       </div>
     </>
   );
+}
+
+/** "16 Nov" — day and short month, for the tracker's range label. */
+function dayLabel(date: string) {
+  return `${Number(date.slice(8, 10))} ${MONTH_ABBR[Number(date.slice(5, 7)) - 1]}`;
 }
 
 function WeekView({
