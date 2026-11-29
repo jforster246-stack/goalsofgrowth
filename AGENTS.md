@@ -19,8 +19,9 @@
 
 - Keep the retired Observatory URL as a redirect to the wins page so old bookmarks remain usable; retain historical collectible data without loading it in the active UI.
 
-- AppShell owns shared page gutters and uses the available content width; the planner uses seven equal min-width-zero desktop columns and shared subgrid rows so days fit horizontally and sections remain aligned as content grows. On desktop the week grid fills the remaining viewport height with fractional section rows and per-section scrolling, so the page itself never scrolls.
+- AppShell owns shared page gutters and uses the available content width. 
 
 - Weekly reset drafts save every answer, unfinished input and current step in an owner-only account row, with an account-scoped local retry cache and serialized writes; save-and-close waits for account saving, and finishing/resetting drains writes before clearing the draft so progress survives device changes without stale writes restoring it.
 
-- Planner and weekly reset AWA pickers share the same hobby-tag control using the account's existing hobby list; planner entries retain their saved titles so this presentation change preserves existing data.
+
+- Planner: feature removed; /planner redirects to /overview and planner_weeks/planner_items/planner_reset_drafts tables are kept untouched. Why: user retired it but old bookmarks and data should survive.
