@@ -190,6 +190,8 @@ function HabitsBody({
 
   return (
     <div className="mt-5 space-y-8 pb-4">
+      <HabitTracker />
+
       <div className="grid gap-8 md:grid-cols-2 md:items-start lg:grid-cols-3">
         {TIMES.map((time) => {
           const inBucket = dueToday.filter((h) => h.time_of_day === time.key);
@@ -207,8 +209,6 @@ function HabitsBody({
       </div>
 
       {notToday.length > 0 && <NotTodaySection habits={notToday} onOpen={onOpen} />}
-
-      <HabitTracker />
 
       <ScheduledHabitsSection habits={habits} onOpen={onOpen} />
     </div>
