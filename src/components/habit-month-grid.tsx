@@ -13,20 +13,25 @@ import { localToday } from "@/components/goal-ui";
 import { Motif } from "@/components/motif-icons";
 import { Loading } from "@/components/loading";
 import { cn } from "@/lib/utils";
-import { HABIT_AREAS } from "@/lib/habit-areas";
 
-/** Habits grouped by area of life in the fixed area order; unsorted ones last. */
-function groupByArea<T extends { area?: string | null }>(habits: T[]) {
-  const groups = HABIT_AREAS.map((a) => ({
-    key: a.key as string,
-    label: a.label as string,
-    habits: habits.filter((h) => h.area === a.key),
+const TIME_GROUPS = [
+  { key: "morning", label: "Morning" },
+  { key: "afternoon", label: "Afternoon" },
+  { key: "evening", label: "Evening" },
+] as const;
+
+/** Habits grouped by time of day (morning, afternoon, evening); anything else last. */
+function groupByTime<T extends { time_of_day?: string | null }>(habits: T[]) {
+  const groups: { key: string; label: string; habits: T[] }[] = TIME_GROUPS.map((t) => ({
+    key: t.key,
+    label: t.label,
+    habits: habits.filter((h) => h.time_of_day === t.key),
   }));
-  const known = new Set<string>(HABIT_AREAS.map((a) => a.key));
+  const known = new Set<string>(TIME_GROUPS.map((t) => t.key));
   groups.push({
     key: "other",
     label: "Other",
-    habits: habits.filter((h) => !h.area || !known.has(h.area)),
+    habits: habits.filter((h) => !h.time_of_day || !known.has(h.time_of_day)),
   });
   return groups.filter((g) => g.habits.length > 0);
 }
@@ -294,9 +299,9 @@ function WindowView({
               </tr>
             </thead>
             <tbody>
-              {groupByArea([...data.habits].sort((a, b) => b.days.length - a.days.length)).flatMap(
+              {groupByTime([...data.habits].sort((a, b) => b.days.length - a.days.length)).flatMap(
                 (group) => [
-                  <tr key={`area-${group.key}`}>
+                  <tr key={`time-${group.key}`}>
                     <td
                       colSpan={dates.length + 2}
                       className="sticky left-0 bg-white pt-3 font-heading text-xs text-olive"
@@ -430,7 +435,7 @@ function WeekView({
             </div>
 
             {/* One row per habit, separated by a hairline. */}
-            {groupByArea(sorted).map((group) => (
+            {groupByTime(sorted).map((group) => (
               <div key={group.key}>
                 <p className="pt-3 font-heading text-xs text-olive">{group.label}</p>
                 {group.habits.map((habit, ri) => {
