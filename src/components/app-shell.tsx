@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Armchair,
+  Mountain,
   Brain,
   Check,
   Ellipsis,
@@ -298,6 +299,7 @@ function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
           <SideLink to="/braindump" icon={Brain} label="Brain dump" />
           <SideLink to="/finance" icon={Wallet} label="Finance planner" />
           <SideLink to="/awa" icon={Armchair} label="A While Away (Hobbies)" />
+          <SideLink to="/bucketlist" icon={Mountain} label="Bucket List 2027" />
         </SideSection>
       </nav>
 
@@ -361,6 +363,7 @@ const BOTTOM_MORE: NavItem[] = [
   { to: "/braindump", icon: Brain, label: "Brain dump" },
   { to: "/finance", icon: Wallet, label: "Finance planner" },
   { to: "/awa", icon: Armchair, label: "A While Away (Hobbies)" },
+  { to: "/bucketlist", icon: Mountain, label: "Bucket List 2027" },
 ];
 
 function BottomNav({ onOpenSettings }: { onOpenSettings: () => void }) {

@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAwaRouteImport } from './routes/_authenticated/awa'
 import { Route as AuthenticatedBraindumpRouteImport } from './routes/_authenticated/braindump'
+import { Route as AuthenticatedBucketlistRouteImport } from './routes/_authenticated/bucketlist'
 import { Route as AuthenticatedFinanceRouteImport } from './routes/_authenticated/finance'
 import { Route as AuthenticatedGalleryRouteImport } from './routes/_authenticated/gallery'
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
@@ -58,6 +59,11 @@ const AuthenticatedAwaRoute = AuthenticatedAwaRouteImport.update({
 const AuthenticatedBraindumpRoute = AuthenticatedBraindumpRouteImport.update({
   id: '/braindump',
   path: '/braindump',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBucketlistRoute = AuthenticatedBucketlistRouteImport.update({
+  id: '/bucketlist',
+  path: '/bucketlist',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedFinanceRoute = AuthenticatedFinanceRouteImport.update({
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/awa': typeof AuthenticatedAwaRouteWithChildren
   '/braindump': typeof AuthenticatedBraindumpRoute
+  '/bucketlist': typeof AuthenticatedBucketlistRoute
   '/finance': typeof AuthenticatedFinanceRoute
   '/gallery': typeof AuthenticatedGalleryRoute
   '/goals': typeof AuthenticatedGoalsRouteWithChildren
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/braindump': typeof AuthenticatedBraindumpRoute
+  '/bucketlist': typeof AuthenticatedBucketlistRoute
   '/finance': typeof AuthenticatedFinanceRoute
   '/gallery': typeof AuthenticatedGalleryRoute
   '/habits': typeof AuthenticatedHabitsRoute
@@ -229,6 +237,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/awa': typeof AuthenticatedAwaRouteWithChildren
   '/_authenticated/braindump': typeof AuthenticatedBraindumpRoute
+  '/_authenticated/bucketlist': typeof AuthenticatedBucketlistRoute
   '/_authenticated/finance': typeof AuthenticatedFinanceRoute
   '/_authenticated/gallery': typeof AuthenticatedGalleryRoute
   '/_authenticated/goals': typeof AuthenticatedGoalsRouteWithChildren
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/awa'
     | '/braindump'
+    | '/bucketlist'
     | '/finance'
     | '/gallery'
     | '/goals'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/braindump'
+    | '/bucketlist'
     | '/finance'
     | '/gallery'
     | '/habits'
@@ -309,6 +320,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/awa'
     | '/_authenticated/braindump'
+    | '/_authenticated/bucketlist'
     | '/_authenticated/finance'
     | '/_authenticated/gallery'
     | '/_authenticated/goals'
@@ -373,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/braindump'
       fullPath: '/braindump'
       preLoaderRoute: typeof AuthenticatedBraindumpRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bucketlist': {
+      id: '/_authenticated/bucketlist'
+      path: '/bucketlist'
+      fullPath: '/bucketlist'
+      preLoaderRoute: typeof AuthenticatedBucketlistRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/finance': {
@@ -588,6 +607,7 @@ const AuthenticatedRoutinesRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAwaRoute: typeof AuthenticatedAwaRouteWithChildren
   AuthenticatedBraindumpRoute: typeof AuthenticatedBraindumpRoute
+  AuthenticatedBucketlistRoute: typeof AuthenticatedBucketlistRoute
   AuthenticatedFinanceRoute: typeof AuthenticatedFinanceRoute
   AuthenticatedGalleryRoute: typeof AuthenticatedGalleryRoute
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRouteWithChildren
@@ -604,6 +624,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAwaRoute: AuthenticatedAwaRouteWithChildren,
   AuthenticatedBraindumpRoute: AuthenticatedBraindumpRoute,
+  AuthenticatedBucketlistRoute: AuthenticatedBucketlistRoute,
   AuthenticatedFinanceRoute: AuthenticatedFinanceRoute,
   AuthenticatedGalleryRoute: AuthenticatedGalleryRoute,
   AuthenticatedGoalsRoute: AuthenticatedGoalsRouteWithChildren,
