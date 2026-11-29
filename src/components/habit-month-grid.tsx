@@ -133,7 +133,7 @@ function DayDot({
  * tap any past day to tick it off or undo it.
  */
 export function HabitMonthGrid() {
-  const [view, setView] = useState<"month" | "week">("week");
+  const [view, setView] = useState<"month" | "week">("month");
   const [monthOffset, setMonthOffset] = useState(0);
   const [weekOffset, setWeekOffset] = useState(0);
   const queryClient = useQueryClient();
