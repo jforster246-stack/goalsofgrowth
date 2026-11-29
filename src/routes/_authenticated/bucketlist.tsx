@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Plus, Shuffle, Trash2, X } from "lucide-react";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { Loading } from "@/components/loading";
 import { Motif } from "@/components/motif-icons";
@@ -73,6 +73,7 @@ function BucketListBody({ items }: { items: Item[] }) {
   const update = useServerFn(updateBucketListItem);
   const remove = useServerFn(deleteBucketListItem);
   const [text, setText] = useState("");
+  const [chosen, setChosen] = useState<string | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: KEY });
 
   const addM = useMutation({
@@ -100,10 +101,30 @@ function BucketListBody({ items }: { items: Item[] }) {
 
   const doneCount = items.filter((i) => i.done).length;
 
+  const chosenItem = items.find((i) => i.id === chosen) ?? null;
+
+  const surprise = () => {
+    const open = items.filter((i) => !i.done);
+    const pool = open.length ? open : items;
+    if (!pool.length) return;
+    const others = pool.length > 1 ? pool.filter((i) => i.id !== chosen) : pool;
+    setChosen(others[Math.floor(Math.random() * others.length)]!.id);
+  };
+
   return (
     <div className="w-full space-y-5 py-4">
       <div>
-        <h1 className="font-display text-4xl text-foreground">Bucket List 2027</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="font-display text-4xl text-foreground">Bucket List 2027</h1>
+          <button
+            type="button"
+            onClick={surprise}
+            disabled={items.length === 0}
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-40"
+          >
+            <Shuffle className="size-4" /> Pick one for me
+          </button>
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">
           {items.length === 0
             ? "Everything you want to do, see and try next year."
@@ -118,6 +139,49 @@ function BucketListBody({ items }: { items: Item[] }) {
           </div>
         )}
       </div>
+
+      {chosenItem && (
+        <section className="rounded-2xl bg-primary/5 p-4 ring-1 ring-primary/20 [animation:rise_0.25s_both]">
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-serif text-xs italic text-muted-foreground">Picked for you</p>
+            <button
+              type="button"
+              aria-label="Clear pick"
+              onClick={() => setChosen(null)}
+              className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-black/5"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+          <div className="mt-2 flex items-center gap-3">
+            <span className="tile-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#4f1506]">
+              <Motif id={motifFor(chosenItem.id)} className="size-6" />
+            </span>
+            <p className="min-w-0 flex-1 font-heading text-lg leading-tight text-[#201b2f] [overflow-wrap:anywhere]">
+              {chosenItem.title}
+            </p>
+            <button
+              type="button"
+              onClick={() => toggleM.mutate({ id: chosenItem.id, done: !chosenItem.done })}
+              aria-label={
+                chosenItem.done ? `Untick ${chosenItem.title}` : `Tick ${chosenItem.title}`
+              }
+              className="btn-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#201b2f] transition-transform hover:-translate-y-0.5"
+            >
+              <Check className="size-6" strokeWidth={2.5} />
+            </button>
+          </div>
+          {items.length > 1 && (
+            <button
+              type="button"
+              onClick={surprise}
+              className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              <Shuffle className="size-3.5" /> Try another
+            </button>
+          )}
+        </section>
+      )}
 
       <form
         className="flex w-full items-center gap-2 rounded-2xl bg-white py-2.5 pl-3 pr-2.5 shadow-sm"
