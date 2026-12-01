@@ -592,7 +592,7 @@ function RoutinesHome({ className }: { className?: string }) {
     <section className={cn("rounded-3xl bg-white p-5 shadow-sm", className)}>
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold tracking-wide text-muted-foreground">
-          Routines
+          Routines and menus
         </p>
         <button
           type="button"

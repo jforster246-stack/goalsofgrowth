@@ -9,13 +9,13 @@ import { checklistsQueryOptions } from "@/lib/goal-queries";
 export const Route = createFileRoute("/_authenticated/routines/")({
   head: () => ({
     meta: [
-      { title: "Routines - Moongrove" },
+      { title: "Routines and menus - Moongrove" },
       {
         name: "description",
         content:
           "Simple checklists for your routines — tick things off, then reset the list to run it again.",
       },
-      { property: "og:title", content: "Routines - Moongrove" },
+      { property: "og:title", content: "Routines and menus - Moongrove" },
       { property: "og:description", content: "Your personal routines and repeatable checklists in Moongrove." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -36,7 +36,7 @@ function RoutinesPage() {
   const { data: lists, isPending } = useQuery(checklistsQueryOptions);
 
   return (
-    <AppShell title="Routines" hideSettings>
+    <AppShell title="Routines and menus" hideSettings>
       <div className="mt-4 pb-4">
         <p className="font-serif text-sm text-black/50">
           Simple checklists for your routines. Open one to tick things off, then

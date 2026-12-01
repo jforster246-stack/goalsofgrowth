@@ -297,7 +297,7 @@ function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
 
         <SideSection title="Check in weekly">
           <SideLink to="/bucketlist" icon={Mountain} label="Bucket List 2027" />
-          <SideLink to="/routines" icon={ListChecks} label="Routines" />
+          <SideLink to="/routines" icon={ListChecks} label="Routines and menus" />
           <SideLink to="/braindump" icon={Brain} label="Brain dump" />
           <SideLink to="/finance" icon={Wallet} label="Finance planner" />
           <SideLink to="/awa" icon={Armchair} label="A While Away (Hobbies)" />
@@ -362,7 +362,7 @@ const BOTTOM_PRIMARY: NavItem[] = [
 const BOTTOM_MORE: NavItem[] = [
   { to: "/intentions", icon: Sparkles, label: "Intentions" },
   { to: "/bucketlist", icon: Mountain, label: "Bucket List 2027" },
-  { to: "/routines", icon: ListChecks, label: "Routines" },
+  { to: "/routines", icon: ListChecks, label: "Routines and menus" },
   { to: "/braindump", icon: Brain, label: "Brain dump" },
   { to: "/finance", icon: Wallet, label: "Finance planner" },
   { to: "/awa", icon: Armchair, label: "A While Away (Hobbies)" },
