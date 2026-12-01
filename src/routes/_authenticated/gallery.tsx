@@ -14,6 +14,7 @@ import { updateStamp } from "@/lib/stamps.functions";
 import { updateGoalDetails } from "@/lib/goals.functions";
 import { mergeStamps, type StampView } from "@/lib/stamp-view";
 import { cn } from "@/lib/utils";
+import { moongroveMonths } from "@/lib/moongrove-months";
 
 export const Route = createFileRoute("/_authenticated/gallery")({
   head: () => ({ meta: [
@@ -42,6 +43,12 @@ function GalleryPage() {
   const [editingWin, setEditingWin] = useState<EditableWin | null>(null);
   const [detailGoal, setDetailGoal] = useState<{ stamp: StampView; goal?: GalleryGoal | undefined } | null>(null);
   const goalStamps = mergeStamps(stamps, goals);
+  type Achievement = { kind: "goal"; stamp: StampView; date: string | null } | { kind: "win"; win: EditableWin; date: string };
+  const achievements: Achievement[] = [
+    ...goalStamps.map((stamp): Achievement => ({ kind: "goal", stamp, date: stamp.earnedAt })),
+    ...(wins ?? []).map((win): Achievement => ({ kind: "win", win, date: win.achieved_on })),
+  ];
+  const months = moongroveMonths(achievements, (item) => item.date);
   const saveStyle = useMutation({
     mutationFn: async ({ stamp, icon, accent }: { stamp: StampView; icon: string | null; accent: string }) => {
       if (stamp.stampId) return updateStamp({ data: { id: stamp.stampId, icon: icon ?? undefined, accent } });
@@ -57,43 +64,35 @@ function GalleryPage() {
   return (
     <AppShell title="My Moongrove">
       <div className="mt-6 space-y-8">
-        <section>
-          <h2 className="font-heading text-base text-foreground">Completed goals <span className="ml-2 text-sm text-muted-foreground">{goalStamps.length}</span></h2>
-          {goalStamps.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Your completed goals will be kept here.</p> : (
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {goalStamps.map((stamp) => (
-                <Button key={stamp.key} variant="ghost" aria-label={`Goal: ${stamp.title}`}
-                  onClick={() => setDetailGoal({ stamp, goal: goals?.find((goal) => goal.id === stamp.goalId) })}
-                  className="h-auto min-w-0 flex-col gap-3 whitespace-normal py-4 text-center">
-                  <Stamp icon={stamp.icon} accent={stamp.accent} className="size-20! shrink-0" />
-                  <span className="w-full font-heading text-sm leading-snug [overflow-wrap:anywhere]">{stamp.title}</span>
-                </Button>
-              ))}
-            </div>
-          )}
-        </section>
-        <section>
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-heading text-base text-foreground">Logged wins <span className="ml-2 text-sm text-muted-foreground">{wins?.length ?? 0}</span></h2>
-            <Button onClick={() => setAdding(true)} size="sm"><Plus className="size-4" />Log a win</Button>
-          </div>
-          {!wins?.length ? <p className="mt-4 text-sm text-muted-foreground">No wins logged yet.</p> : (
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {wins.map((win) => {
-                const style = winStampStyle(win.kind, win.icon, win.accent);
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">{goalStamps.length} completed goals · {wins?.length ?? 0} logged wins</p>
+          <Button onClick={() => setAdding(true)} size="sm"><Plus className="size-4" />Log a win</Button>
+        </div>
+        {months.length === 0 && <p className="text-sm text-muted-foreground">Your completed goals and logged wins will be kept here.</p>}
+        {months.map((month) => (
+          <section key={month.key} aria-label={month.label}>
+            <h2 className="border-b border-border pb-3 font-heading text-base text-foreground">{month.label}<span className="ml-2 text-sm text-muted-foreground">{month.entries.length}</span></h2>
+            <ul className="divide-y divide-border">
+              {month.entries.map((item) => {
+                const title = item.kind === "goal" ? item.stamp.title : item.win.title;
+                const style = item.kind === "goal" ? item.stamp : winStampStyle(item.win.kind, item.win.icon, item.win.accent);
                 return (
-                  <Button key={win.id} variant="ghost" aria-label={`Win: ${win.title}`}
-                    onClick={() => setEditingWin(win)}
-                    className="h-auto min-w-0 flex-col gap-3 whitespace-normal py-4 text-center">
-                    <Stamp icon={style.icon} accent={style.accent} className="size-20! shrink-0" />
-                    <span className="w-full font-heading text-sm leading-snug [overflow-wrap:anywhere]">{win.title}</span>
-                    <span className="text-xs text-muted-foreground">{new Date(`${win.achieved_on}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
-                  </Button>
+                  <li key={item.kind === "goal" ? `goal-${item.stamp.key}` : `win-${item.win.id}`}>
+                    <Button variant="ghost" aria-label={`${item.kind === "goal" ? "Goal" : "Win"}: ${title}`}
+                      onClick={() => item.kind === "goal" ? setDetailGoal({ stamp: item.stamp, goal: goals?.find((goal) => goal.id === item.stamp.goalId) }) : setEditingWin(item.win)}
+                      className="h-auto w-full min-w-0 justify-start gap-4 whitespace-normal px-2 py-4 text-left">
+                      <Stamp icon={style.icon} accent={style.accent} className="size-12! shrink-0 sm:size-14!" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-heading text-sm leading-relaxed [overflow-wrap:anywhere]">{title}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">{item.kind === "goal" ? "Completed goal" : "Logged win"}{item.date && ` · ${new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("en", { day: "numeric", month: "short" })}`}</span>
+                      </span>
+                    </Button>
+                  </li>
                 );
               })}
-            </div>
-          )}
-        </section>
+            </ul>
+          </section>
+        ))}
       </div>
       {adding && <WinFormModal onClose={() => setAdding(false)} />}
       {editingWin && <WinFormModal win={editingWin} onClose={() => setEditingWin(null)} />}

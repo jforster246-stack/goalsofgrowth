@@ -31,3 +31,5 @@
 - Bucket list editing uses one explicit Save/Cancel dialog for list rows and random picks; it stays open on save failure so drafts are not lost.
 
 - Bucket list sections use a browser-safe partition of saved completion state; completed items stay editable in a collapsed bottom section without rewriting list order.
+
+- Moongrove groups completed goals and logged wins together using saved achievement months, newest first, with undated goals kept separately; the browser-safe grouping preserves historical records without inventing completion dates.
