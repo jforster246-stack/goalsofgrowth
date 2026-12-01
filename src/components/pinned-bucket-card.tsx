@@ -10,7 +10,24 @@ export function PinnedBucketCard() {
   const list = useServerFn(listBucketList);
   const { data } = useQuery({ queryKey: ["bucket-list"], queryFn: () => list() });
   const pinned = (data ?? []).filter((i) => !i.done && isPinActive(i.pinned_at));
-  if (!pinned.length) return null;
+  if (!data) return null;
+  if (!pinned.length)
+    return (
+      <section>
+        <p className="font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
+          Bucket list pin
+        </p>
+        <Link
+          to="/bucketlist"
+          className="mt-3 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm"
+        >
+          <Pin className="size-4 shrink-0 text-black/30" />
+          <span className="min-w-0 flex-1 font-heading text-sm text-black/50">
+            Nothing pinned this week. Pick something from your bucket list to pin here.
+          </span>
+        </Link>
+      </section>
+    );
   return (
     <section>
       <p className="font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
