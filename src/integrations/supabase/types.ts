@@ -241,6 +241,7 @@ export type Database = {
           done: boolean
           done_at: string | null
           id: string
+          pinned_at: string | null
           title: string
           user_id: string
         }
@@ -249,6 +250,7 @@ export type Database = {
           done?: boolean
           done_at?: string | null
           id?: string
+          pinned_at?: string | null
           title: string
           user_id: string
         }
@@ -257,6 +259,7 @@ export type Database = {
           done?: boolean
           done_at?: string | null
           id?: string
+          pinned_at?: string | null
           title?: string
           user_id?: string
         }

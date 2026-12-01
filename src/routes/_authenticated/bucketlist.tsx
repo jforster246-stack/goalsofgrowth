@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Check, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { Check, Pin, PinOff, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { isPinActive } from "@/lib/bucket-pin";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { Loading } from "@/components/loading";
 import { Motif } from "@/components/motif-icons";
@@ -52,6 +53,7 @@ type Item = {
   done: boolean;
   done_at: string | null;
   created_at: string;
+  pinned_at: string | null;
 };
 
 function BucketListPage() {
@@ -93,6 +95,13 @@ function BucketListBody({ items }: { items: Item[] }) {
   const renameM = useMutation({
     mutationFn: (v: { id: string; title: string }) => update({ data: v }),
     onSuccess: refresh,
+  });
+  const pinM = useMutation({
+    mutationFn: (v: { id: string; pinned: boolean }) => update({ data: v }),
+    onSuccess: () => {
+      refresh();
+      qc.invalidateQueries({ queryKey: KEY });
+    },
   });
   const delM = useMutation({
     mutationFn: (id: string) => remove({ data: { id } }),
@@ -171,15 +180,22 @@ function BucketListBody({ items }: { items: Item[] }) {
               <Check className="size-6" strokeWidth={2.5} />
             </button>
           </div>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+          <PinButton
+            pinned={isPinActive(chosenItem.pinned_at)}
+            onClick={() => pinM.mutate({ id: chosenItem.id, pinned: !isPinActive(chosenItem.pinned_at) })}
+            label
+          />
           {items.length > 1 && (
             <button
               type="button"
               onClick={surprise}
-              className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
             >
               <Shuffle className="size-3.5" /> Try another
             </button>
           )}
+          </div>
         </section>
       )}
 
@@ -226,6 +242,7 @@ function BucketListBody({ items }: { items: Item[] }) {
                 onToggle={() => toggleM.mutate({ id: item.id, done: !item.done })}
                 onRename={(title) => renameM.mutate({ id: item.id, title })}
                 onDelete={() => delM.mutate(item.id)}
+                onPin={() => pinM.mutate({ id: item.id, pinned: !isPinActive(item.pinned_at) })}
               />
             </li>
           ))}
@@ -241,8 +258,10 @@ function BucketRow({
   onToggle,
   onRename,
   onDelete,
+  onPin,
 }: {
   item: Item;
+  onPin: () => void;
   onToggle: () => void;
   onRename: (title: string) => void;
   onDelete: () => void;
@@ -319,6 +338,8 @@ function BucketRow({
         <Check className="size-6" strokeWidth={2.5} />
       </button>
 
+      <PinButton pinned={isPinActive(item.pinned_at)} onClick={onPin} title={item.title} />
+
       <button
         type="button"
         onClick={onDelete}
@@ -328,5 +349,43 @@ function BucketRow({
         <Trash2 className="size-4" />
       </button>
     </div>
+  );
+}
+
+function PinButton({
+  pinned,
+  onClick,
+  label,
+  title,
+}: {
+  pinned: boolean;
+  onClick: () => void;
+  label?: boolean;
+  title?: string;
+}) {
+  const name = pinned ? "Unpin from home" : "Pin to home for a week";
+  if (label)
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex items-center gap-1.5 text-xs font-semibold text-primary underline underline-offset-4"
+      >
+        {pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />} {name}
+      </button>
+    );
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={title ? `${name}: ${title}` : name}
+      aria-pressed={pinned}
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-xl transition-colors hover:bg-black/[0.04]",
+        pinned ? "text-primary" : "text-black/25 hover:text-foreground",
+      )}
+    >
+      <Pin className={cn("size-4", pinned && "fill-current")} />
+    </button>
   );
 }

@@ -400,6 +400,13 @@
       "when": 1795986695646,
       "tag": "0056_create_bucket_list_items",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796097540102,
+      "tag": "0057_bucket_list_pinned",
+      "breakpoints": true
     }
   ]
 }

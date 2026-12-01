@@ -7,7 +7,7 @@ export const listBucketList = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("bucket_list_items")
-      .select("id, title, done, done_at, created_at")
+      .select("id, title, done, done_at, created_at, pinned_at")
       .order("created_at", { ascending: true });
     if (error) throw new Error(error.message);
     return data ?? [];
@@ -27,10 +27,11 @@ export const addBucketListItem = createServerFn({ method: "POST" })
 export const updateBucketListItem = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ id: z.string().uuid(), title: z.string().trim().min(1).max(300).optional(), done: z.boolean().optional() }).parse(d),
+    z.object({ id: z.string().uuid(), title: z.string().trim().min(1).max(300).optional(), done: z.boolean().optional(), pinned: z.boolean().optional() }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const patch: { title?: string; done?: boolean; done_at?: string | null } = {};
+    const patch: { title?: string; done?: boolean; done_at?: string | null; pinned_at?: string | null } = {};
+    if (data.pinned !== undefined) patch.pinned_at = data.pinned ? new Date().toISOString() : null;
     if (data.title !== undefined) patch.title = data.title;
     if (data.done !== undefined) {
       patch.done = data.done;

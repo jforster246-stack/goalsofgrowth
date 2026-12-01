@@ -40,6 +40,7 @@ import { moodById, useTodayIntention } from "@/lib/mantras";
 import { CelestialBody } from "@/components/celestial-body";
 import { cn } from "@/lib/utils";
 import { dailyPick } from "@/lib/daily-pick";
+import { PinnedBucketCard } from "@/components/pinned-bucket-card";
 
 
 export const Route = createFileRoute("/_authenticated/overview")({
@@ -182,6 +183,8 @@ function OverviewPage() {
         {profile && <StreakCard streak={profile.streak_count ?? 0} />}
 
         <TodayIntention />
+
+        <PinnedBucketCard />
 
         <div className="grid gap-5 lg:grid-cols-3 lg:items-stretch">
           <section className="flex flex-col lg:col-span-2">

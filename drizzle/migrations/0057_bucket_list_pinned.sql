@@ -1,0 +1,1 @@
+ALTER TABLE public.bucket_list_items ADD COLUMN IF NOT EXISTS pinned_at timestamptz;
