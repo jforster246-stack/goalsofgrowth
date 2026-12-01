@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Check, Pencil, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Pencil, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { bucketListGroups } from "@/lib/bucket-list-groups";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -72,6 +73,7 @@ function BucketListBody({ items }: { items: Item[] }) {
   const remove = useServerFn(deleteBucketListItem);
   const [text, setText] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
+  const [showDone, setShowDone] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [draft, setDraft] = useState("");
   const startEdit = (item: Item) => {
@@ -91,7 +93,11 @@ function BucketListBody({ items }: { items: Item[] }) {
   const toggleM = useMutation({
     mutationFn: (v: { id: string; done: boolean }) => update({ data: v }),
     onSuccess: (_r, v) => {
-      if (v.done) celebrate();
+      if (v.done) {
+        celebrate();
+        setShowDone(false);
+        setChosen((current) => current === v.id ? null : current);
+      }
       refresh();
     },
   });
@@ -114,7 +120,20 @@ function BucketListBody({ items }: { items: Item[] }) {
     onSuccess: refresh,
   });
 
-  const doneCount = items.filter((i) => i.done).length;
+  const { active, completed } = bucketListGroups(items);
+  const doneCount = completed.length;
+
+  const renderItem = (item: Item) => (
+    <li key={item.id}>
+      <BucketRow
+        item={item}
+        onToggle={() => toggleM.mutate({ id: item.id, done: !item.done })}
+        onEdit={() => startEdit(item)}
+        onDelete={() => delM.mutate(item.id)}
+        onPin={() => pinM.mutate({ id: item.id, pinned: !isPinActive(item.pinned_at) })}
+      />
+    </li>
+  );
 
   const chosenItem = items.find((i) => i.id === chosen) ?? null;
 
@@ -244,19 +263,28 @@ function BucketListBody({ items }: { items: Item[] }) {
           </p>
         </div>
       ) : (
-        <ul className="space-y-2">
-          {items.map((item) => (
-            <li key={item.id}>
-              <BucketRow
-                item={item}
-                onToggle={() => toggleM.mutate({ id: item.id, done: !item.done })}
-                onEdit={() => startEdit(item)}
-                onDelete={() => delM.mutate(item.id)}
-                onPin={() => pinM.mutate({ id: item.id, pinned: !isPinActive(item.pinned_at) })}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          {active.length > 0 ? (
+            <ul aria-label="Bucket list items" className="space-y-2">{active.map(renderItem)}</ul>
+          ) : (
+            <p className="py-4 text-center text-sm text-muted-foreground">All done for now ✨</p>
+          )}
+          {completed.length > 0 && (
+            <section>
+              <Button type="button" variant="ghost" size="sm"
+                aria-expanded={showDone} aria-controls="completed-bucket-items"
+                onClick={() => setShowDone((value) => !value)} className="text-muted-foreground">
+                <ChevronDown className={cn("transition-transform", showDone && "rotate-180")} />
+                {showDone ? "Hide done" : `Done (${completed.length})`}
+              </Button>
+              {showDone && (
+                <ul id="completed-bucket-items" aria-label="Completed bucket list items" className="mt-2 space-y-2">
+                  {completed.map(renderItem)}
+                </ul>
+              )}
+            </section>
+          )}
+        </>
       )}
       <Dialog open={editingItem !== null} onOpenChange={(open) => {
         if (!open && !renameM.isPending) setEditingItem(null);

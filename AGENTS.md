@@ -29,3 +29,5 @@
 - Full habit tracker grouping and filtering share the browser-safe habit-groups helper across date views; categories use the saved habit area, so changing views never changes habit data.
 
 - Bucket list editing uses one explicit Save/Cancel dialog for list rows and random picks; it stays open on save failure so drafts are not lost.
+
+- Bucket list sections use a browser-safe partition of saved completion state; completed items stay editable in a collapsed bottom section without rewriting list order.
