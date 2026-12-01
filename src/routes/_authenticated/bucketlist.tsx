@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Check, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { Check, Pencil, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { isPinActive } from "@/lib/bucket-pin";
 import { motifFor } from "@/lib/bucket-motif";
 import { PinButton } from "@/components/bucket-pin-button";
@@ -69,6 +72,13 @@ function BucketListBody({ items }: { items: Item[] }) {
   const remove = useServerFn(deleteBucketListItem);
   const [text, setText] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
+  const [editingItem, setEditingItem] = useState<Item | null>(null);
+  const [draft, setDraft] = useState("");
+  const startEdit = (item: Item) => {
+    renameM.reset();
+    setDraft(item.title);
+    setEditingItem(item);
+  };
   const refresh = () => qc.invalidateQueries({ queryKey: KEY });
 
   const addM = useMutation({
@@ -87,7 +97,10 @@ function BucketListBody({ items }: { items: Item[] }) {
   });
   const renameM = useMutation({
     mutationFn: (v: { id: string; title: string }) => update({ data: v }),
-    onSuccess: refresh,
+    onSuccess: async () => {
+      await refresh();
+      setEditingItem(null);
+    },
   });
   const pinM = useMutation({
     mutationFn: (v: { id: string; pinned: boolean }) => update({ data: v }),
@@ -110,7 +123,8 @@ function BucketListBody({ items }: { items: Item[] }) {
     const pool = open.length ? open : items;
     if (!pool.length) return;
     const others = pool.length > 1 ? pool.filter((i) => i.id !== chosen) : pool;
-    setChosen(others[Math.floor(Math.random() * others.length)]!.id);
+    const pick = others[Math.floor(Math.random() * others.length)];
+    if (pick) setChosen(pick.id);
   };
 
   return (
@@ -174,6 +188,9 @@ function BucketListBody({ items }: { items: Item[] }) {
             </button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-4">
+          <Button type="button" variant="ghost" size="sm" onClick={() => startEdit(chosenItem)}>
+            <Pencil /> Edit item
+          </Button>
           <PinButton
             pinned={isPinActive(chosenItem.pinned_at)}
             onClick={() => pinM.mutate({ id: chosenItem.id, pinned: !isPinActive(chosenItem.pinned_at) })}
@@ -233,7 +250,7 @@ function BucketListBody({ items }: { items: Item[] }) {
               <BucketRow
                 item={item}
                 onToggle={() => toggleM.mutate({ id: item.id, done: !item.done })}
-                onRename={(title) => renameM.mutate({ id: item.id, title })}
+                onEdit={() => startEdit(item)}
                 onDelete={() => delM.mutate(item.id)}
                 onPin={() => pinM.mutate({ id: item.id, pinned: !isPinActive(item.pinned_at) })}
               />
@@ -241,6 +258,32 @@ function BucketListBody({ items }: { items: Item[] }) {
           ))}
         </ul>
       )}
+      <Dialog open={editingItem !== null} onOpenChange={(open) => {
+        if (!open && !renameM.isPending) setEditingItem(null);
+      }}>
+        <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit bucket list item</DialogTitle>
+            <DialogDescription>Change the wording of your item.</DialogDescription>
+          </DialogHeader>
+          <form className="space-y-4" onSubmit={(event) => {
+            event.preventDefault();
+            if (editingItem && draft.trim() && !renameM.isPending) {
+              renameM.mutate({ id: editingItem.id, title: draft.trim() });
+            }
+          }}>
+            <label htmlFor="bucket-item-title" className="text-sm font-medium">Item</label>
+            <Textarea id="bucket-item-title" autoFocus value={draft} maxLength={300}
+              onChange={(event) => setDraft(event.target.value)} disabled={renameM.isPending}
+              className="min-h-32 [overflow-wrap:anywhere]" />
+            {renameM.isError && <p role="alert" className="text-sm text-destructive">Couldn’t save your changes. Please try again.</p>}
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" disabled={renameM.isPending} onClick={() => setEditingItem(null)}>Cancel</Button>
+              <Button type="submit" disabled={!draft.trim() || renameM.isPending}>{renameM.isPending ? "Saving…" : "Save changes"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -249,67 +292,33 @@ function BucketListBody({ items }: { items: Item[] }) {
 function BucketRow({
   item,
   onToggle,
-  onRename,
+  onEdit,
   onDelete,
   onPin,
 }: {
   item: Item;
   onPin: () => void;
   onToggle: () => void;
-  onRename: (title: string) => void;
+  onEdit: () => void;
   onDelete: () => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(item.title);
-
-  const startEdit = () => {
-    setDraft(item.title);
-    setEditing(true);
-  };
-
-  const commit = () => {
-    const next = draft.trim();
-    setEditing(false);
-    if (next && next !== item.title) onRename(next);
-    else setDraft(item.title);
-  };
-
   return (
-    <div className="flex w-full items-center gap-2 rounded-2xl bg-white py-2.5 pl-3 pr-2.5 shadow-sm">
+    <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-card py-2.5 pl-3 pr-2.5 shadow-sm">
       <span className="tile-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#4f1506]">
         <Motif id={motifFor(item.id)} className="size-6" />
       </span>
 
-      {editing ? (
-        <input
-          autoFocus
-          aria-label={`Rename ${item.title}`}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              commit();
-            }
-            if (e.key === "Escape") {
-              setDraft(item.title);
-              setEditing(false);
-            }
-          }}
-          className="min-w-0 flex-1 rounded-lg bg-black/[0.04] px-2 py-1 font-heading text-base text-[#201b2f] outline-hidden focus:ring-2 focus:ring-ring"
-        />
-      ) : (
-        <button
+        <Button
           type="button"
-          onClick={startEdit}
+          variant="ghost"
+          onClick={onEdit}
           aria-label={`Edit ${item.title}`}
-          className="flex min-w-0 flex-1 flex-col items-start text-left"
+          className="h-auto min-w-0 flex-1 basis-24 flex-col items-start whitespace-normal px-0 text-left hover:bg-transparent"
         >
           <span
             className={cn(
               "font-heading text-base leading-tight [overflow-wrap:anywhere]",
-              item.done ? "text-black/40 line-through decoration-black/30" : "text-[#201b2f]",
+              item.done ? "text-muted-foreground line-through" : "text-foreground",
             )}
           >
             {item.title}
@@ -319,8 +328,12 @@ function BucketRow({
               Done {shortDate(item.done_at)}
             </span>
           )}
-        </button>
-      )}
+        </Button>
+
+      <Button type="button" variant="ghost" size="icon" onClick={onEdit}
+        aria-label={`Edit item: ${item.title}`} title="Edit item" className="shrink-0 text-muted-foreground">
+        <Pencil className="size-4" />
+      </Button>
 
       <button
         type="button"

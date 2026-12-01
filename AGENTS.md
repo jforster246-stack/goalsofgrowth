@@ -27,3 +27,5 @@
 - Planner: feature removed; /planner redirects to /overview and planner_weeks/planner_items/planner_reset_drafts tables are kept untouched. Why: user retired it but old bookmarks and data should survive.
 
 - Full habit tracker grouping and filtering share the browser-safe habit-groups helper across date views; categories use the saved habit area, so changing views never changes habit data.
+
+- Bucket list editing uses one explicit Save/Cancel dialog for list rows and random picks; it stays open on save failure so drafts are not lost.
