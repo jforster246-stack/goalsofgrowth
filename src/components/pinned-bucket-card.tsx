@@ -1,22 +1,150 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Pin } from "lucide-react";
-import { listBucketList } from "@/lib/bucketlist.functions";
+import { useState } from "react";
+import { Check, Pin, Shuffle, X } from "lucide-react";
+import { listBucketList, updateBucketListItem } from "@/lib/bucketlist.functions";
 import { isPinActive } from "@/lib/bucket-pin";
+import { motifFor } from "@/lib/bucket-motif";
+import { Motif } from "@/components/motif-icons";
+import { PinButton } from "@/components/bucket-pin-button";
 
-/** Bucket list items pinned this week, shown on the home page. */
+const KEY = ["bucket-list"];
+
+type Item = {
+  id: string;
+  title: string;
+  done: boolean;
+  done_at: string | null;
+  created_at: string;
+  pinned_at: string | null;
+};
+
+/**
+ * The home page bucket list spot: items pinned this week, plus a "Pick one for me"
+ * button that draws a random item straight here without opening the bucket list.
+ */
 export function PinnedBucketCard() {
+  const qc = useQueryClient();
   const list = useServerFn(listBucketList);
-  const { data } = useQuery({ queryKey: ["bucket-list"], queryFn: () => list() });
-  const pinned = (data ?? []).filter((i) => !i.done && isPinActive(i.pinned_at));
+  const update = useServerFn(updateBucketListItem);
+  const { data } = useQuery({ queryKey: KEY, queryFn: () => list() });
+  const [chosen, setChosen] = useState<string | null>(null);
+
+  const items = data ?? [];
+  const pinned = items.filter((i) => !i.done && isPinActive(i.pinned_at));
+  const chosenItem = items.find((i) => i.id === chosen) ?? null;
+
+  const refresh = () => qc.invalidateQueries({ queryKey: KEY });
+
+  const toggleM = useMutation({
+    mutationFn: (v: { id: string; done: boolean }) => update({ data: v }),
+    onSuccess: (_r, v) => {
+      refresh();
+      if (v.done) setChosen(null);
+    },
+  });
+
+  const pinM = useMutation({
+    mutationFn: (v: { id: string; pinned: boolean }) => update({ data: v }),
+    onSuccess: refresh,
+  });
+
+  const surprise = () => {
+    const open = items.filter((i) => !i.done);
+    const pool = open.length ? open : items;
+    if (!pool.length) return;
+    const others = pool.length > 1 ? pool.filter((i) => i.id !== chosen) : pool;
+    setChosen(others[Math.floor(Math.random() * others.length)]!.id);
+  };
+
   if (!data) return null;
-  if (!pinned.length)
-    return (
-      <section>
+
+  return (
+    <section>
+      <div className="flex items-center justify-between gap-3">
         <p className="font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
-          Bucket list pin
+          {pinned.length ? "Pinned from your bucket list this week" : "Bucket list pin"}
         </p>
+        <button
+          type="button"
+          onClick={surprise}
+          disabled={items.length === 0}
+          className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-40"
+        >
+          <Shuffle className="size-3.5" /> Pick one for me
+        </button>
+      </div>
+
+      {chosenItem && (
+        <div className="mt-3 rounded-2xl bg-primary/5 p-4 ring-1 ring-primary/20 [animation:rise_0.25s_both]">
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-serif text-xs italic text-muted-foreground">Picked for you</p>
+            <button
+              type="button"
+              aria-label="Clear pick"
+              onClick={() => setChosen(null)}
+              className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-black/5"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+          <div className="mt-2 flex items-center gap-3">
+            <span className="tile-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#4f1506]">
+              <Motif id={motifFor(chosenItem.id)} className="size-6" />
+            </span>
+            <p className="min-w-0 flex-1 font-heading text-lg leading-tight text-[#201b2f] [overflow-wrap:anywhere]">
+              {chosenItem.title}
+            </p>
+            <button
+              type="button"
+              onClick={() => toggleM.mutate({ id: chosenItem.id, done: !chosenItem.done })}
+              aria-label={
+                chosenItem.done ? `Untick ${chosenItem.title}` : `Tick ${chosenItem.title}`
+              }
+              className="btn-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#201b2f] transition-transform hover:-translate-y-0.5"
+            >
+              <Check className="size-6" strokeWidth={2.5} />
+            </button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <PinButton
+              pinned={isPinActive(chosenItem.pinned_at)}
+              onClick={() =>
+                pinM.mutate({ id: chosenItem.id, pinned: !isPinActive(chosenItem.pinned_at) })
+              }
+              label
+            />
+            {items.length > 1 && (
+              <button
+                type="button"
+                onClick={surprise}
+                className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              >
+                <Shuffle className="size-3.5" /> Try another
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {pinned.length ? (
+        <ul className="mt-3 space-y-2">
+          {pinned.map((i) => (
+            <li key={i.id}>
+              <Link
+                to="/bucketlist"
+                className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm"
+              >
+                <Pin className="size-4 shrink-0 fill-current text-primary" />
+                <span className="min-w-0 flex-1 font-heading text-base leading-tight text-[#201b2f] [overflow-wrap:anywhere]">
+                  {i.title}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
         <Link
           to="/bucketlist"
           className="mt-3 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm"
@@ -26,28 +154,7 @@ export function PinnedBucketCard() {
             Nothing pinned this week. Pick something from your bucket list to pin here.
           </span>
         </Link>
-      </section>
-    );
-  return (
-    <section>
-      <p className="font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
-        Pinned from your bucket list this week
-      </p>
-      <ul className="mt-3 space-y-2">
-        {pinned.map((i) => (
-          <li key={i.id}>
-            <Link
-              to="/bucketlist"
-              className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm"
-            >
-              <Pin className="size-4 shrink-0 fill-current text-primary" />
-              <span className="min-w-0 flex-1 font-heading text-base leading-tight text-[#201b2f] [overflow-wrap:anywhere]">
-                {i.title}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      )}
     </section>
   );
 }

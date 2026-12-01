@@ -2,8 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Check, Pin, PinOff, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { Check, Plus, Shuffle, Trash2, X } from "lucide-react";
 import { isPinActive } from "@/lib/bucket-pin";
+import { motifFor } from "@/lib/bucket-motif";
+import { PinButton } from "@/components/bucket-pin-button";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { Loading } from "@/components/loading";
 import { Motif } from "@/components/motif-icons";
@@ -30,15 +32,6 @@ export const Route = createFileRoute("/_authenticated/bucketlist")({
 });
 
 const KEY = ["bucket-list"];
-
-/** Hand-drawn motifs, one per row, chosen from the item's own id so it never moves. */
-const MOTIF_SET = ["m027", "m010", "m057", "m001", "m040", "m072", "m088", "m104", "m118", "m130"];
-
-function motifFor(id: string): string {
-  let h = 0;
-  for (let i = 0; i < id.length; i += 1) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return MOTIF_SET[h % MOTIF_SET.length] ?? "m027";
-}
 
 /** "12 Mar" from a timestamp string. */
 function shortDate(iso: string): string {
@@ -349,43 +342,5 @@ function BucketRow({
         <Trash2 className="size-4" />
       </button>
     </div>
-  );
-}
-
-function PinButton({
-  pinned,
-  onClick,
-  label,
-  title,
-}: {
-  pinned: boolean;
-  onClick: () => void;
-  label?: boolean;
-  title?: string;
-}) {
-  const name = pinned ? "Unpin from home" : "Pin to home for a week";
-  if (label)
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        className="flex items-center gap-1.5 text-xs font-semibold text-primary underline underline-offset-4"
-      >
-        {pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />} {name}
-      </button>
-    );
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={title ? `${name}: ${title}` : name}
-      aria-pressed={pinned}
-      className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-xl transition-colors hover:bg-black/[0.04]",
-        pinned ? "text-primary" : "text-black/25 hover:text-foreground",
-      )}
-    >
-      <Pin className={cn("size-4", pinned && "fill-current")} />
-    </button>
   );
 }
