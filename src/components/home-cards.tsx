@@ -716,7 +716,7 @@ export function HabitRow({
         type="button"
         onClick={onToggle}
         aria-label={done ? `Mark ${name} not done today` : `Mark ${name} done today`}
-        className="btn-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#201b2f] transition-transform hover:-translate-y-0.5"
+        className="btn-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#201b2f] shadow-sm transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0.5 active:scale-95 active:shadow-none"
       >
         <Check className="size-6" strokeWidth={2.5} />
       </button>
