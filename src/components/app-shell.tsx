@@ -32,6 +32,7 @@ import { localToday } from "@/components/goal-ui";
 import { quoteOfTheDay } from "@/lib/quotes";
 import { FocusMode } from "@/components/focus-mode";
 import { AddMenu } from "@/components/add-fab";
+import { StampMark } from "@/components/stamp-mark";
 import { MorningPagesLink, MorningPagesTab } from "@/components/morning-pages";
 import { BucketQuickFind } from "@/components/bucket-quick-find";
 
@@ -235,6 +236,18 @@ export function AppShell({
                   <Search className="size-5" />
                 </button>
               )}
+              <div
+                className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 shadow-sm ring-1 ring-border"
+                title={`${profile?.streak_count ?? 0} day streak`}
+              >
+                <span className="font-heading text-sm text-foreground">
+                  {profile?.streak_count ?? 0}
+                </span>
+                <StampMark className="size-5 text-[#4f1506]">
+                  <Check className="size-2.5 text-white" strokeWidth={3} />
+                </StampMark>
+                <span className="sr-only">{profile?.streak_count ?? 0} day streak</span>
+              </div>
               <div className="hidden lg:block">
                 <AddMenu />
               </div>

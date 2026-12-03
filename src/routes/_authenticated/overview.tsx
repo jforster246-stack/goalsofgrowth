@@ -10,7 +10,6 @@ import { useState } from "react";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { goalProgress, localToday } from "@/components/goal-ui";
 import { Stamp } from "@/components/stamp";
-import { StampMark } from "@/components/stamp-mark";
 import { HabitDetailModal, type HabitFull } from "@/components/habit-detail-modal";
 import { winStampStyle } from "@/components/win-form-modal";
 import {
@@ -180,8 +179,6 @@ function OverviewPage() {
   return (
     <AppShell hideSearch>
       <div className="mt-6 space-y-6">
-        {profile && <StreakCard streak={profile.streak_count ?? 0} />}
-
         <TodayIntention />
 
         <PinnedBucketCard />
@@ -279,11 +276,6 @@ function OverviewPage() {
 }
 
 /**
- * The sign-in streak as a flame count plus the current week, so the run of
- * connected days reads at a glance: active days show a tick, the rest show
- * their date, and today is highlighted.
- */
-/**
  * Today's carried intention, or a gentle invite to set one. Links through to
  * the Intentions page either way.
  */
@@ -331,41 +323,6 @@ function TodayIntention() {
       </span>
       <ChevronRight className="size-4 shrink-0 text-black/25" />
     </Link>
-  );
-}
-
-function StreakCard({
-  streak,
-  className,
-}: {
-  streak: number;
-  className?: string;
-}) {
-  const frames = 5;
-  const filled = Math.min(streak, frames);
-
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-between gap-4 rounded-2xl bg-white px-6 py-4 shadow-sm",
-        className,
-      )}
-    >
-      <span className="font-heading text-lg text-[#201b2f] md:text-xl">
-        {streak} Day Streak
-      </span>
-      <div className="flex items-center gap-2">
-        {Array.from({ length: frames }, (_, i) =>
-          i < filled ? (
-            <StampMark key={i} className="size-7 text-[#4f1506]">
-              <Check className="size-3 text-white" strokeWidth={3} />
-            </StampMark>
-          ) : (
-            <StampMark key={i} className="size-7 text-black/15" />
-          ),
-        )}
-      </div>
-    </div>
   );
 }
 
