@@ -240,7 +240,7 @@ export function AppShell({
                 </button>
               )}
               <div
-                className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 shadow-sm ring-1 ring-border"
+                className="flex items-center gap-1.5"
                 title={`${profile?.streak_count ?? 0} day streak`}
               >
                 <span className="font-heading text-sm text-foreground">
