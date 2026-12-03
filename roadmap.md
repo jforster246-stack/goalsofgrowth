@@ -24,3 +24,6 @@
 - [x] Add a Plan dinners button next to the weekly reset button; verify saving and clearing a night
 
 - [x] Take the dinners step out of the weekly reset; keep the Plan dinners button; verify 11 steps
+- [x] Add bucket list search, including completed items
+- [x] Make bucket list items completable by clicking their names wherever shown
+- [x] Add account-wide bucket list quick search to every app page and verify completion

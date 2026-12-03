@@ -11,6 +11,7 @@ import {
   House,
   ListChecks,
   Repeat,
+  Search,
   Settings,
   Sparkle,
   Sparkles,
@@ -33,6 +34,7 @@ import { FocusMode } from "@/components/focus-mode";
 import { AddMenu } from "@/components/add-fab";
 import { StampPill } from "@/components/stamp-pill";
 import { MorningPagesLink, MorningPagesTab } from "@/components/morning-pages";
+import { BucketQuickFind } from "@/components/bucket-quick-find";
 
 import { Confetti } from "@/components/confetti";
 import { goalsQueryOptions, profileQueryOptions } from "@/lib/goal-queries";
@@ -69,6 +71,7 @@ export function AppShell({
   const { data: goals } = useQuery(goalsQueryOptions);
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [bucketFindOpen, setBucketFindOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const [focusStepId, setFocusStepId] = useState<string | null>(null);
   const [customFocus, setCustomFocus] = useState<CustomFocus | null>(null);
@@ -219,6 +222,15 @@ export function AppShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                aria-label="Search bucket list"
+                title="Search bucket list"
+                onClick={() => setBucketFindOpen(true)}
+                className="grid size-10 place-items-center rounded-full bg-card text-muted-foreground shadow-sm ring-1 ring-border transition-colors hover:text-foreground"
+              >
+                <Search className="size-5" />
+              </button>
               <StampPill />
               <div className="hidden lg:block">
                 <AddMenu />
@@ -234,6 +246,8 @@ export function AppShell({
           <BottomNav onOpenSettings={() => setProfileOpen(true)} />
 
           {confettiKey > 0 && <Confetti key={confettiKey} />}
+
+          <BucketQuickFind open={bucketFindOpen} onOpenChange={setBucketFindOpen} />
 
           {focusOpen && (
             <FocusMode

@@ -8,6 +8,7 @@ import { isPinActive } from "@/lib/bucket-pin";
 import { motifFor } from "@/lib/bucket-motif";
 import { Motif } from "@/components/motif-icons";
 import { PinButton } from "@/components/bucket-pin-button";
+import { useAppShell } from "@/components/app-shell-context";
 
 const KEY = ["bucket-list"];
 
@@ -26,6 +27,7 @@ type Item = {
  */
 export function PinnedBucketCard() {
   const qc = useQueryClient();
+  const { celebrate } = useAppShell();
   const list = useServerFn(listBucketList);
   const update = useServerFn(updateBucketListItem);
   const { data } = useQuery({ queryKey: KEY, queryFn: () => list() });
@@ -41,7 +43,10 @@ export function PinnedBucketCard() {
     mutationFn: (v: { id: string; done: boolean }) => update({ data: v }),
     onSuccess: (_r, v) => {
       refresh();
-      if (v.done) setChosen(null);
+      if (v.done) {
+        celebrate();
+        setChosen(null);
+      }
     },
   });
 
@@ -93,9 +98,14 @@ export function PinnedBucketCard() {
             <span className="tile-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#4f1506]">
               <Motif id={motifFor(chosenItem.id)} className="size-6" />
             </span>
-            <p className="min-w-0 flex-1 font-heading text-lg leading-tight text-[#201b2f] [overflow-wrap:anywhere]">
+            <button
+              type="button"
+              onClick={() => toggleM.mutate({ id: chosenItem.id, done: !chosenItem.done })}
+              aria-label={chosenItem.done ? `Untick ${chosenItem.title}` : `Tick ${chosenItem.title}`}
+              className="min-w-0 flex-1 text-left font-heading text-lg leading-tight text-[#201b2f] [overflow-wrap:anywhere]"
+            >
               {chosenItem.title}
-            </p>
+            </button>
             <button
               type="button"
               onClick={() => toggleM.mutate({ id: chosenItem.id, done: !chosenItem.done })}
@@ -132,15 +142,18 @@ export function PinnedBucketCard() {
         <ul className="mt-3 space-y-2">
           {pinned.map((i) => (
             <li key={i.id}>
-              <Link
-                to="/bucketlist"
-                className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm"
+              <button
+                type="button"
+                onClick={() => toggleM.mutate({ id: i.id, done: true })}
+                aria-label={`Tick ${i.title}`}
+                className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-sm"
               >
                 <Pin className="size-4 shrink-0 fill-current text-primary" />
                 <span className="min-w-0 flex-1 font-heading text-base leading-tight text-[#201b2f] [overflow-wrap:anywhere]">
                   {i.title}
                 </span>
-              </Link>
+                <Check className="size-5 shrink-0 text-primary" />
+              </button>
             </li>
           ))}
         </ul>

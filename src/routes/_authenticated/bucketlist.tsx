@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Check, ChevronDown, Pencil, Plus, Shuffle, Trash2, X } from "lucide-react";
-import { bucketListGroups } from "@/lib/bucket-list-groups";
+import { Check, ChevronDown, Pencil, Plus, Search, Shuffle, Trash2, X } from "lucide-react";
+import { bucketListGroups, filterBucketListItems } from "@/lib/bucket-list-groups";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -72,6 +72,7 @@ function BucketListBody({ items }: { items: Item[] }) {
   const update = useServerFn(updateBucketListItem);
   const remove = useServerFn(deleteBucketListItem);
   const [text, setText] = useState("");
+  const [search, setSearch] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
@@ -120,8 +121,9 @@ function BucketListBody({ items }: { items: Item[] }) {
     onSuccess: refresh,
   });
 
-  const { active, completed } = bucketListGroups(items);
-  const doneCount = completed.length;
+  const doneCount = bucketListGroups(items).completed.length;
+  const isSearching = search.trim().length > 0;
+  const { active, completed } = bucketListGroups(filterBucketListItems(items, search));
 
   const renderItem = (item: Item) => (
     <li key={item.id}>
@@ -192,9 +194,14 @@ function BucketListBody({ items }: { items: Item[] }) {
             <span className="tile-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#4f1506]">
               <Motif id={motifFor(chosenItem.id)} className="size-6" />
             </span>
-            <p className="min-w-0 flex-1 font-heading text-lg leading-tight text-[#201b2f] [overflow-wrap:anywhere]">
+            <button
+              type="button"
+              onClick={() => toggleM.mutate({ id: chosenItem.id, done: !chosenItem.done })}
+              aria-label={chosenItem.done ? `Untick ${chosenItem.title}` : `Tick ${chosenItem.title}`}
+              className="min-w-0 flex-1 text-left font-heading text-lg leading-tight text-[#201b2f] [overflow-wrap:anywhere]"
+            >
               {chosenItem.title}
-            </p>
+            </button>
             <button
               type="button"
               onClick={() => toggleM.mutate({ id: chosenItem.id, done: !chosenItem.done })}
@@ -227,6 +234,28 @@ function BucketListBody({ items }: { items: Item[] }) {
           </div>
         </section>
       )}
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="search"
+          aria-label="Search bucket list"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search your bucket list…"
+          className="h-12 w-full rounded-2xl bg-card pl-12 pr-11 font-heading text-base text-foreground shadow-sm outline-hidden ring-1 ring-border placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:appearance-none"
+        />
+        {search && (
+          <button
+            type="button"
+            aria-label="Clear bucket list search"
+            onClick={() => setSearch("")}
+            className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+          >
+            <X className="size-4" />
+          </button>
+        )}
+      </div>
 
       <form
         className="flex w-full items-center gap-2 rounded-2xl bg-white py-2.5 pl-3 pr-2.5 shadow-sm"
@@ -267,17 +296,23 @@ function BucketListBody({ items }: { items: Item[] }) {
           {active.length > 0 ? (
             <ul aria-label="Bucket list items" className="space-y-2">{active.map(renderItem)}</ul>
           ) : (
-            <p className="py-4 text-center text-sm text-muted-foreground">All done for now ✨</p>
+            <p className="py-4 text-center text-sm text-muted-foreground">
+              {isSearching ? "No active items match your search." : "All done for now ✨"}
+            </p>
           )}
           {completed.length > 0 && (
             <section>
-              <Button type="button" variant="ghost" size="sm"
-                aria-expanded={showDone} aria-controls="completed-bucket-items"
-                onClick={() => setShowDone((value) => !value)} className="text-muted-foreground">
-                <ChevronDown className={cn("transition-transform", showDone && "rotate-180")} />
-                {showDone ? "Hide done" : `Done (${completed.length})`}
-              </Button>
-              {showDone && (
+              {isSearching ? (
+                <p className="px-3 py-2 text-sm text-muted-foreground">Done ({completed.length})</p>
+              ) : (
+                <Button type="button" variant="ghost" size="sm"
+                  aria-expanded={showDone} aria-controls="completed-bucket-items"
+                  onClick={() => setShowDone((value) => !value)} className="text-muted-foreground">
+                  <ChevronDown className={cn("transition-transform", showDone && "rotate-180")} />
+                  {showDone ? "Hide done" : `Done (${completed.length})`}
+                </Button>
+              )}
+              {(showDone || isSearching) && (
                 <ul id="completed-bucket-items" aria-label="Completed bucket list items" className="mt-2 space-y-2">
                   {completed.map(renderItem)}
                 </ul>
@@ -339,8 +374,9 @@ function BucketRow({
         <Button
           type="button"
           variant="ghost"
-          onClick={onEdit}
-          aria-label={`Edit ${item.title}`}
+          onClick={onToggle}
+          aria-label={item.done ? `Untick ${item.title}` : `Tick ${item.title}`}
+          title={item.done ? "Mark as not done" : "Tick off item"}
           className="h-auto min-w-0 flex-1 basis-24 flex-col items-start whitespace-normal px-0 text-left hover:bg-transparent"
         >
           <span
