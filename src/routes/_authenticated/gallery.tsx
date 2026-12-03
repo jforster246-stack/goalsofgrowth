@@ -64,9 +64,9 @@ function GalleryPage() {
   return (
     <AppShell title="My Moongrove">
       <div className="mt-6 space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col items-start gap-3">
+          <Button onClick={() => setAdding(true)} size="lg" className="h-14 rounded-full px-8 text-base"><Plus className="size-5" />Log a win</Button>
           <p className="text-sm text-muted-foreground">{goalStamps.length} completed goals · {wins?.length ?? 0} logged wins</p>
-          <Button onClick={() => setAdding(true)} size="sm"><Plus className="size-4" />Log a win</Button>
         </div>
         {months.length === 0 && <p className="text-sm text-muted-foreground">Your completed goals and logged wins will be kept here.</p>}
         {months.map((month) => (
