@@ -148,17 +148,7 @@ function BucketListBody({ items }: { items: Item[] }) {
   return (
     <div className="w-full space-y-5 py-4">
       <div>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="font-display text-4xl text-foreground">Bucket List 2027</h1>
-          <button
-            type="button"
-            onClick={surprise}
-            disabled={items.length === 0}
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-40"
-          >
-            <Shuffle className="size-4" /> Pick one for me
-          </button>
-        </div>
+        <h1 className="font-display text-4xl text-foreground">Bucket List 2027</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {items.length === 0
             ? "Everything you want to do, see and try next year."
@@ -172,6 +162,47 @@ function BucketListBody({ items }: { items: Item[] }) {
             />
           </div>
         )}
+      </div>
+
+      <div className="grid grid-cols-3 items-center gap-2 sm:gap-3">
+        <div className="relative min-w-0">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground sm:left-3" />
+          <input
+            type="search"
+            aria-label="Search bucket list"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search…"
+            className="h-12 w-full min-w-0 rounded-lg bg-card pl-8 pr-8 font-heading text-sm text-foreground shadow-sm outline-hidden ring-1 ring-border placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:pl-10 [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          {search && (
+            <Button type="button" variant="ghost" size="icon"
+              aria-label="Clear bucket list search" onClick={() => setSearch("")}
+              className="absolute right-0.5 top-1/2 size-7 -translate-y-1/2 text-muted-foreground">
+              <X />
+            </Button>
+          )}
+        </div>
+        <Button type="button" onClick={surprise} disabled={items.length === 0}
+          aria-label="Pick a random one"
+          className="h-12 min-w-0 gap-1.5 rounded-lg px-2 font-semibold transition-transform hover:-translate-y-0.5 sm:px-3">
+          <Shuffle />
+          <span className="sm:hidden">Pick one</span>
+          <span className="hidden sm:inline">Pick a random one</span>
+        </Button>
+        <form className="flex h-12 min-w-0 items-center rounded-lg bg-card pl-2 shadow-sm ring-1 ring-border sm:pl-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (text.trim()) addM.mutate(text.trim());
+          }}>
+          <input aria-label="New bucket list item" value={text}
+            onChange={(event) => setText(event.target.value)} placeholder="Add item…"
+            className="w-full min-w-0 flex-1 bg-transparent font-heading text-sm text-foreground outline-hidden placeholder:text-muted-foreground" />
+          <Button type="submit" variant="ghost" size="icon" aria-label="Add to bucket list"
+            disabled={!text.trim() || addM.isPending} className="mx-0.5 size-9 shrink-0 text-primary">
+            <Plus />
+          </Button>
+        </form>
       </div>
 
       {chosenItem && (
@@ -231,55 +262,6 @@ function BucketListBody({ items }: { items: Item[] }) {
           </div>
         </section>
       )}
-
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-        <input
-          type="search"
-          aria-label="Search bucket list"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search your bucket list…"
-          className="h-12 w-full rounded-2xl bg-card pl-12 pr-11 font-heading text-base text-foreground shadow-sm outline-hidden ring-1 ring-border placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:appearance-none"
-        />
-        {search && (
-          <button
-            type="button"
-            aria-label="Clear bucket list search"
-            onClick={() => setSearch("")}
-            className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted"
-          >
-            <X className="size-4" />
-          </button>
-        )}
-      </div>
-
-      <form
-        className="flex w-full items-center gap-2 rounded-2xl bg-white py-2.5 pl-3 pr-2.5 shadow-sm"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (text.trim()) addM.mutate(text.trim());
-        }}
-      >
-        <span className="tile-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#4f1506]">
-          <Plus className="size-5" strokeWidth={2.5} />
-        </span>
-        <input
-          aria-label="New bucket list item"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Add something you want to do…"
-          className="min-w-0 flex-1 bg-transparent font-heading text-base text-[#201b2f] outline-hidden placeholder:text-black/30"
-        />
-        <button
-          type="submit"
-          aria-label="Add to bucket list"
-          disabled={!text.trim() || addM.isPending}
-          className="btn-pink grid size-11 shrink-0 place-items-center rounded-xl text-[#201b2f] transition-transform hover:-translate-y-0.5 disabled:opacity-40"
-        >
-          <Plus className="size-6" strokeWidth={2.5} />
-        </button>
-      </form>
 
       {items.length === 0 ? (
         <div className="rounded-2xl bg-white p-8 text-center shadow-sm">

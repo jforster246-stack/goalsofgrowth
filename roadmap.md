@@ -41,3 +41,5 @@
 - [x] Widen the left menu so every item name fits on one line.
 - [x] Give dream cards a hover lift and open the goal when the card is clicked.
 - [x] Take the bucket list search off every page except the bucket list page itself
+
+- [x] Remove bucket list top-nav search; align search, coloured random pick and add below the heading; verify desktop and phone.
