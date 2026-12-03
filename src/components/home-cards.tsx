@@ -232,39 +232,33 @@ export function GoalCard({
             </span>
           </span>
         </button>
-        {complete || !hasSteps ? (
-          <>
-            <p className="mt-5 font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
-              {complete ? "Complete" : "Next step"}
-            </p>
-            <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#201b2f]">{stepText}</p>
-            <div className="mt-auto pt-5">
-              <GoalCardActions
-                variant="modern"
-                accent={accent}
-                complete={complete}
-                onAdd={onAdd}
-                onAddWin={onAddWin}
-                onArchive={onArchive}
-              />
-            </div>
-          </>
-        ) : (
-          <div className="mt-auto flex items-end gap-3 pt-5">
-            <div className="min-w-0 flex-1">
-              <p className="whitespace-nowrap font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
-                Next step
-              </p>
-              <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#201b2f]">{stepText}</p>
-            </div>
+        {/* The next step sits right under the heading; the actions stay at the bottom. */}
+        <div className="mt-4">
+          <p className="whitespace-nowrap font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
+            {complete ? "Complete" : "Next step"}
+          </p>
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#201b2f]">{stepText}</p>
+        </div>
+
+        <div className="mt-auto pt-5">
+          {complete || !hasSteps ? (
+            <GoalCardActions
+              variant="modern"
+              accent={accent}
+              complete={complete}
+              onAdd={onAdd}
+              onAddWin={onAddWin}
+              onArchive={onArchive}
+            />
+          ) : (
             <StepActionButtons
               variant="modern"
               accent={accent}
               onFocus={onFocus}
               onComplete={onComplete}
             />
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Traditional style: the ticket stub */}
@@ -393,7 +387,7 @@ function StepActionButtons({
   const ticket = variant === "ticket";
   const focusEnabled = useFocusTimerEnabled();
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className={cn("flex items-center gap-2", ticket ? "shrink-0" : "w-full")}>
       {focusEnabled && (
         <button
           type="button"
@@ -404,6 +398,7 @@ function StepActionButtons({
             ticket
               ? cn("px-3.5 py-3 font-serif text-sm italic", accent.surface)
               : "bg-focus px-3 py-2.5 text-sm font-medium hover:bg-focus/90",
+            !ticket && "flex-1",
           )}
         >
           <Timer className={ticket ? "size-5" : "size-4"} strokeWidth={1.75} />
@@ -419,6 +414,7 @@ function StepActionButtons({
           ticket
             ? cn("size-[46px] text-white", accent.deep)
             : "size-[42px] text-black/55 ring-1 ring-black/10 hover:bg-black/5 hover:text-black",
+          !ticket && !focusEnabled && "w-full",
         )}
       >
         <Check className={ticket ? "size-6" : "size-5"} strokeWidth={2.25} />
