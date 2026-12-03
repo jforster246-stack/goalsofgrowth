@@ -357,7 +357,7 @@ function BucketRow({
         >
           <span
             className={cn(
-              "font-heading text-base leading-tight [overflow-wrap:anywhere]",
+              "font-heading text-base font-normal leading-tight [overflow-wrap:anywhere]",
               item.done ? "text-muted-foreground line-through" : "text-foreground",
             )}
           >

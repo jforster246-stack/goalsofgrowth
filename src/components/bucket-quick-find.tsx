@@ -100,7 +100,7 @@ export function BucketQuickFind({
                         <Motif id={motifFor(item.id)} className="size-5" />
                       </span>
                       <Button variant="ghost" onClick={() => setOpened(item)} aria-label={`Open ${item.title}`}
-                        className={cn("h-auto min-w-0 flex-1 justify-start whitespace-normal px-0 text-left font-heading text-base leading-tight [overflow-wrap:anywhere]", item.done && "text-muted-foreground line-through")}>
+                        className={cn("h-auto min-w-0 flex-1 justify-start whitespace-normal px-0 text-left font-heading text-base font-normal leading-tight [overflow-wrap:anywhere]", item.done && "text-muted-foreground line-through")}>
                         {item.title}
                       </Button>
                       <Button size="icon" variant={item.done ? "default" : "secondary"}

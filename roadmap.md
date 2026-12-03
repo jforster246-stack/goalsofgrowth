@@ -36,3 +36,4 @@
 
 - [x] Remove the extra Home bucket pick button and match the pin card to today’s intention; verify random selection and phone layout.
 - [x] Order the brain dump newest first with the empty new-idea row at the top; verify add and delete.
+- [x] Match bucket list item text weight to habit rows.
