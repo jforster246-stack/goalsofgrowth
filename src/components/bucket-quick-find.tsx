@@ -5,6 +5,7 @@ import { Check, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { BucketItemDetail } from "@/components/bucket-item-detail";
 import { Motif } from "@/components/motif-icons";
 import { useAppShell } from "@/components/app-shell-context";
 import { listBucketList, updateBucketListItem } from "@/lib/bucketlist.functions";
@@ -35,6 +36,7 @@ export function BucketQuickFind({
   const { celebrate } = useAppShell();
   const list = useServerFn(listBucketList);
   const update = useServerFn(updateBucketListItem);
+  const [opened, setOpened] = useState<Item | null>(null);
   const [search, setSearch] = useState("");
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: KEY,
@@ -58,11 +60,12 @@ export function BucketQuickFind({
   };
 
   return (
-    <Dialog open={open} onOpenChange={changeOpen}>
+    <>
+    <Dialog open={open && !opened} onOpenChange={changeOpen}>
       <DialogContent className="flex max-h-[85dvh] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl sm:max-w-xl">
         <DialogHeader className="pr-6">
           <DialogTitle>Find a bucket list item</DialogTitle>
-          <DialogDescription>Search your list, then click an item to tick it off or untick it.</DialogDescription>
+          <DialogDescription>Bucket List 2027</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -91,30 +94,21 @@ export function BucketQuickFind({
                 const pending = toggleM.isPending && toggleM.variables?.id === item.id;
                 return (
                   <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => toggleM.mutate({ id: item.id, done: !item.done })}
-                      disabled={pending}
-                      aria-label={item.done ? `Untick ${item.title}` : `Tick ${item.title}`}
-                      aria-pressed={item.done}
-                      className="flex w-full items-center gap-3 rounded-2xl bg-card px-3 py-2.5 text-left shadow-sm ring-1 ring-border transition-colors hover:bg-muted/50 disabled:opacity-60"
+                    <div className="flex w-full items-center gap-3 rounded-2xl bg-card px-3 py-2.5 text-left shadow-sm ring-1 ring-border transition-colors hover:bg-muted/50 disabled:opacity-60"
                     >
                       <span className="tile-pink grid size-10 shrink-0 place-items-center rounded-xl text-foreground">
                         <Motif id={motifFor(item.id)} className="size-5" />
                       </span>
-                      <span className={cn(
-                        "min-w-0 flex-1 font-heading text-base leading-tight [overflow-wrap:anywhere]",
-                        item.done && "text-muted-foreground line-through",
-                      )}>
+                      <Button variant="ghost" onClick={() => setOpened(item)} aria-label={`Open ${item.title}`}
+                        className={cn("h-auto min-w-0 flex-1 justify-start whitespace-normal px-0 text-left font-heading text-base leading-tight [overflow-wrap:anywhere]", item.done && "text-muted-foreground line-through")}>
                         {item.title}
-                      </span>
-                      <span className={cn(
-                        "grid size-9 shrink-0 place-items-center rounded-xl",
-                        item.done ? "bg-primary text-primary-foreground" : "btn-pink text-foreground",
-                      )}>
+                      </Button>
+                      <Button size="icon" variant={item.done ? "default" : "secondary"}
+                        disabled={pending} onClick={() => toggleM.mutate({ id: item.id, done: !item.done })}
+                        aria-label={item.done ? `Untick ${item.title}` : `Tick ${item.title}`}>
                         <Check className="size-5" strokeWidth={2.5} />
-                      </span>
-                    </button>
+                      </Button>
+                    </div>
                   </li>
                 );
               })}
@@ -128,5 +122,7 @@ export function BucketQuickFind({
         {toggleM.isError && <p role="alert" className="text-sm text-destructive">Couldn’t update that item. Please try again.</p>}
       </DialogContent>
     </Dialog>
+    {opened && <BucketItemDetail key={opened.id} item={opened} onClose={() => setOpened(null)} />}
+    </>
   );
 }

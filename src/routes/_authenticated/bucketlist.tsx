@@ -5,8 +5,7 @@ import { useState } from "react";
 import { Check, ChevronDown, Pencil, Plus, Search, Shuffle, Trash2, X } from "lucide-react";
 import { bucketListGroups, filterBucketListItems } from "@/lib/bucket-list-groups";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
+import { BucketItemDetail } from "@/components/bucket-item-detail";
 import { isPinActive } from "@/lib/bucket-pin";
 import { motifFor } from "@/lib/bucket-motif";
 import { PinButton } from "@/components/bucket-pin-button";
@@ -76,12 +75,12 @@ function BucketListBody({ items }: { items: Item[] }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
-  const [draft, setDraft] = useState("");
-  const startEdit = (item: Item) => {
-    renameM.reset();
-    setDraft(item.title);
+  const [editOnOpen, setEditOnOpen] = useState(false);
+  const openItem = (item: Item, edit = false) => {
+    setEditOnOpen(edit);
     setEditingItem(item);
   };
+  const startEdit = (item: Item) => openItem(item, true);
   const refresh = () => qc.invalidateQueries({ queryKey: KEY });
 
   const addM = useMutation({
@@ -100,13 +99,6 @@ function BucketListBody({ items }: { items: Item[] }) {
         setChosen((current) => current === v.id ? null : current);
       }
       refresh();
-    },
-  });
-  const renameM = useMutation({
-    mutationFn: (v: { id: string; title: string }) => update({ data: v }),
-    onSuccess: async () => {
-      await refresh();
-      setEditingItem(null);
     },
   });
   const pinM = useMutation({
@@ -135,6 +127,7 @@ function BucketListBody({ items }: { items: Item[] }) {
         item={item}
         onToggle={() => toggleM.mutate({ id: item.id, done: !item.done })}
         onEdit={() => startEdit(item)}
+        onOpen={() => openItem(item)}
         onDelete={() => delM.mutate({ id: item.id })}
         onPin={() => pinM.mutate({ id: item.id, pinned: !isPinActive(item.pinned_at) })}
       />
@@ -200,8 +193,8 @@ function BucketListBody({ items }: { items: Item[] }) {
             </span>
             <button
               type="button"
-              onClick={() => toggleM.mutate({ id: chosenItem.id, done: !chosenItem.done })}
-              aria-label={chosenItem.done ? `Untick ${chosenItem.title}` : `Tick ${chosenItem.title}`}
+              onClick={() => openItem(chosenItem)}
+              aria-label={`Open ${chosenItem.title}`} 
               className="min-w-0 flex-1 text-left font-heading text-lg leading-tight text-[#201b2f] [overflow-wrap:anywhere]"
             >
               {chosenItem.title}
@@ -325,41 +318,9 @@ function BucketListBody({ items }: { items: Item[] }) {
           )}
         </>
       )}
-      <Dialog open={editingItem !== null} onOpenChange={(open) => {
-        if (!open && !renameM.isPending && !delM.isPending) setEditingItem(null);
-      }}>
-        <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Edit bucket list item</DialogTitle>
-            <DialogDescription>Change the wording of your item.</DialogDescription>
-          </DialogHeader>
-          <form className="space-y-4" onSubmit={(event) => {
-            event.preventDefault();
-            if (editingItem && draft.trim() && !renameM.isPending) {
-              renameM.mutate({ id: editingItem.id, title: draft.trim() });
-            }
-          }}>
-            <label htmlFor="bucket-item-title" className="text-sm font-medium">Item</label>
-            <Textarea id="bucket-item-title" autoFocus value={draft} maxLength={300}
-              onChange={(event) => setDraft(event.target.value)} disabled={renameM.isPending}
-              className="min-h-32 [overflow-wrap:anywhere]" />
-            {renameM.isError && <p role="alert" className="text-sm text-destructive">Couldn’t save your changes. Please try again.</p>}
-            {delM.isError && <p role="alert" className="text-sm text-destructive">Couldn’t delete your item. Please try again.</p>}
-            <div className="border-t border-border pt-3">
-              <Button type="button" variant="ghost"
-                disabled={renameM.isPending || delM.isPending}
-                onClick={() => editingItem && delM.mutate({ id: editingItem.id, fromEditor: true })}
-                className="px-0 text-destructive hover:bg-transparent hover:text-destructive">
-                <Trash2 /> {delM.isPending ? "Deleting…" : "Delete item"}
-              </Button>
-            </div>
-            <DialogFooter className="gap-2">
-              <Button type="button" variant="outline" disabled={renameM.isPending} onClick={() => setEditingItem(null)}>Cancel</Button>
-              <Button type="submit" disabled={!draft.trim() || renameM.isPending}>{renameM.isPending ? "Saving…" : "Save changes"}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {editingItem && <BucketItemDetail key={editingItem.id} item={editingItem}
+        initiallyEditing={editOnOpen} onClose={() => setEditingItem(null)} />}
+
     </div>
   );
 }
@@ -368,6 +329,7 @@ function BucketListBody({ items }: { items: Item[] }) {
 function BucketRow({
   item,
   onToggle,
+  onOpen,
   onEdit,
   onDelete,
   onPin,
@@ -375,6 +337,7 @@ function BucketRow({
   item: Item;
   onPin: () => void;
   onToggle: () => void;
+  onOpen: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -387,9 +350,9 @@ function BucketRow({
         <Button
           type="button"
           variant="ghost"
-          onClick={onToggle}
-          aria-label={item.done ? `Untick ${item.title}` : `Tick ${item.title}`}
-          title={item.done ? "Mark as not done" : "Tick off item"}
+          onClick={onOpen}
+          aria-label={`Open ${item.title}`}
+          title="Open item"
           className="h-auto min-w-0 flex-1 basis-24 flex-col items-start whitespace-normal px-0 text-left hover:bg-transparent"
         >
           <span

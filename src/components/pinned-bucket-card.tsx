@@ -8,18 +8,11 @@ import { isPinActive } from "@/lib/bucket-pin";
 import { motifFor } from "@/lib/bucket-motif";
 import { Motif } from "@/components/motif-icons";
 import { PinButton } from "@/components/bucket-pin-button";
+import { BucketItemDetail, type BucketItem } from "@/components/bucket-item-detail";
+import { Button } from "@/components/ui/button";
 import { useAppShell } from "@/components/app-shell-context";
 
 const KEY = ["bucket-list"];
-
-type Item = {
-  id: string;
-  title: string;
-  done: boolean;
-  done_at: string | null;
-  created_at: string;
-  pinned_at: string | null;
-};
 
 /**
  * The home page bucket list spot: items pinned this week, plus a "Pick one for me"
@@ -31,6 +24,7 @@ export function PinnedBucketCard() {
   const list = useServerFn(listBucketList);
   const update = useServerFn(updateBucketListItem);
   const { data } = useQuery({ queryKey: KEY, queryFn: () => list() });
+  const [opened, setOpened] = useState<BucketItem | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
 
   const items = data ?? [];
@@ -60,7 +54,8 @@ export function PinnedBucketCard() {
     const pool = open.length ? open : items;
     if (!pool.length) return;
     const others = pool.length > 1 ? pool.filter((i) => i.id !== chosen) : pool;
-    setChosen(others[Math.floor(Math.random() * others.length)]!.id);
+    const pick = others[Math.floor(Math.random() * others.length)];
+    if (pick) setChosen(pick.id);
   };
 
   if (!data) return null;
@@ -100,8 +95,8 @@ export function PinnedBucketCard() {
             </span>
             <button
               type="button"
-              onClick={() => toggleM.mutate({ id: chosenItem.id, done: !chosenItem.done })}
-              aria-label={chosenItem.done ? `Untick ${chosenItem.title}` : `Tick ${chosenItem.title}`}
+              onClick={() => setOpened(chosenItem)}
+              aria-label={`Open ${chosenItem.title}`} 
               className="min-w-0 flex-1 text-left font-heading text-lg leading-tight text-[#201b2f] [overflow-wrap:anywhere]"
             >
               {chosenItem.title}
@@ -142,18 +137,16 @@ export function PinnedBucketCard() {
         <ul className="mt-3 space-y-2">
           {pinned.map((i) => (
             <li key={i.id}>
-              <button
-                type="button"
-                onClick={() => toggleM.mutate({ id: i.id, done: true })}
-                aria-label={`Tick ${i.title}`}
-                className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-sm"
-              >
+              <div className="flex w-full items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm">
                 <Pin className="size-4 shrink-0 fill-current text-primary" />
-                <span className="min-w-0 flex-1 font-heading text-base leading-tight text-[#201b2f] [overflow-wrap:anywhere]">
+                <Button variant="ghost" aria-label={`Open ${i.title}`} onClick={() => setOpened(i)}
+                  className="h-auto min-w-0 flex-1 justify-start whitespace-normal px-0 text-left font-heading [overflow-wrap:anywhere]">
                   {i.title}
-                </span>
-                <Check className="size-5 shrink-0 text-primary" />
-              </button>
+                </Button>
+                <Button variant="ghost" size="icon" aria-label={`Tick ${i.title}`} onClick={() => toggleM.mutate({ id: i.id, done: true })}>
+                  <Check className="size-5 text-primary" />
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
@@ -180,6 +173,7 @@ export function PinnedBucketCard() {
           </span>
         </Link>
       )}
+      {opened && <BucketItemDetail key={opened.id} item={opened} onClose={() => setOpened(null)} />}
     </section>
   );
 }
