@@ -35,6 +35,7 @@ import { toggleHabit } from "@/lib/habits.functions";
 import { frequencyLabel, isHabitDueToday } from "@/lib/habit-schedule";
 import { StepActionsModal } from "@/components/step-actions-modal";
 import { HabitFormModal } from "@/components/habit-form-modal";
+import { IntentionPickerDialog } from "@/components/intention-picker";
 import { moodById, useTodayIntention } from "@/lib/mantras";
 import { CelestialBody } from "@/components/celestial-body";
 import { cn } from "@/lib/utils";
@@ -282,12 +283,16 @@ function OverviewPage() {
 function TodayIntention() {
   const intention = useTodayIntention();
   const mood = intention ? moodById(intention.moodId) : null;
+  const [open, setOpen] = useState(false);
+  const popup = open ? <IntentionPickerDialog onClose={() => setOpen(false)} /> : null;
 
   if (intention && mood) {
     return (
-      <Link
-        to="/intentions"
-        className="mg-hero flex items-center gap-4 rounded-3xl px-5 py-4 shadow-sm transition-transform hover:-translate-y-0.5"
+      <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mg-hero flex w-full text-left items-center gap-4 rounded-3xl px-5 py-4 shadow-sm transition-transform hover:-translate-y-0.5"
       >
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/70 text-[#4a3d63]">
           <Sparkles className="size-5" strokeWidth={2} />
@@ -301,14 +306,18 @@ function TodayIntention() {
           </span>
         </span>
         <ChevronRight className="size-4 shrink-0 text-[#4a3d63]/40" />
-      </Link>
+      </button>
+      {popup}
+      </>
     );
   }
 
   return (
-    <Link
-      to="/intentions"
-      className="flex items-center gap-4 rounded-3xl bg-white px-5 py-4 shadow-sm transition-transform hover:-translate-y-0.5"
+    <>
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      className="flex w-full text-left items-center gap-4 rounded-3xl bg-white px-5 py-4 shadow-sm transition-transform hover:-translate-y-0.5"
     >
       <span className="mg-chip grid size-10 shrink-0 place-items-center rounded-full text-olive">
         <Sparkles className="size-5" strokeWidth={2} />
@@ -322,7 +331,9 @@ function TodayIntention() {
         </span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-black/25" />
-    </Link>
+    </button>
+    {popup}
+    </>
   );
 }
 
