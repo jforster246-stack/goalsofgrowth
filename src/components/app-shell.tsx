@@ -51,6 +51,7 @@ export function AppShell({
   title,
   titleLeft,
   hideSettings,
+  hideSearch = false,
   hideFloatingAdd = false,
   children,
 }: {
@@ -61,6 +62,8 @@ export function AppShell({
   title?: string;
   titleLeft?: boolean;
   hideSettings?: boolean;
+  /** Keeps the bucket list search button out of the header (e.g. the home page). */
+  hideSearch?: boolean;
   hideFloatingAdd?: boolean;
   children: ReactNode;
 }) {
@@ -222,15 +225,17 @@ export function AppShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                aria-label="Search bucket list"
-                title="Search bucket list"
-                onClick={() => setBucketFindOpen(true)}
-                className="grid size-10 place-items-center rounded-full bg-card text-muted-foreground shadow-sm ring-1 ring-border transition-colors hover:text-foreground"
-              >
-                <Search className="size-5" />
-              </button>
+              {!hideSearch && (
+                <button
+                  type="button"
+                  aria-label="Search bucket list"
+                  title="Search bucket list"
+                  onClick={() => setBucketFindOpen(true)}
+                  className="grid size-10 place-items-center rounded-full bg-card text-muted-foreground shadow-sm ring-1 ring-border transition-colors hover:text-foreground"
+                >
+                  <Search className="size-5" />
+                </button>
+              )}
               <StampPill />
               <div className="hidden lg:block">
                 <AddMenu />

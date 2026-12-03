@@ -178,7 +178,7 @@ function OverviewPage() {
     : null;
 
   return (
-    <AppShell>
+    <AppShell hideSearch>
       <div className="mt-6 space-y-6">
         {profile && <StreakCard streak={profile.streak_count ?? 0} />}
 
