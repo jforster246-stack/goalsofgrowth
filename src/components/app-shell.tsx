@@ -32,7 +32,6 @@ import { localToday } from "@/components/goal-ui";
 import { quoteOfTheDay } from "@/lib/quotes";
 import { FocusMode } from "@/components/focus-mode";
 import { AddMenu } from "@/components/add-fab";
-import { StampPill } from "@/components/stamp-pill";
 import { MorningPagesLink, MorningPagesTab } from "@/components/morning-pages";
 import { BucketQuickFind } from "@/components/bucket-quick-find";
 
@@ -236,7 +235,6 @@ export function AppShell({
                   <Search className="size-5" />
                 </button>
               )}
-              <StampPill />
               <div className="hidden lg:block">
                 <AddMenu />
               </div>

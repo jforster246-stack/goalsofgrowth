@@ -14,7 +14,6 @@ import {
   type GoalWithSteps,
 } from "@/components/goal-ui";
 import { useFocusTimerEnabled } from "@/lib/focus-timer";
-import { StampPill } from "@/components/stamp-pill";
 import { GoalTally } from "@/components/goal-tally";
 import { goalsQueryOptions } from "@/lib/goal-queries";
 import {
@@ -116,7 +115,7 @@ function GoalsListPage() {
   const compact = view === "grid" && isMobile;
 
   return (
-    <AppShell title="Big Dreams" titleLeft hideSettings right={<StampPill />}>
+    <AppShell title="Big Dreams" titleLeft hideSettings>
       {goals.length === 0 ? (
         <div className="mt-6 rounded-2xl bg-white p-8 text-center shadow-sm">
           <p className="font-heading text-base text-black">No dreams yet</p>
