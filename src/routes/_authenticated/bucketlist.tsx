@@ -117,8 +117,12 @@ function BucketListBody({ items }: { items: Item[] }) {
     },
   });
   const delM = useMutation({
-    mutationFn: (id: string) => remove({ data: { id } }),
-    onSuccess: refresh,
+    mutationFn: (v: { id: string; fromEditor?: boolean }) => remove({ data: { id: v.id } }),
+    onSuccess: (_r, v) => {
+      if (v.fromEditor) setEditingItem(null);
+      setChosen((current) => (current === v.id ? null : current));
+      refresh();
+    },
   });
 
   const doneCount = bucketListGroups(items).completed.length;
@@ -131,7 +135,7 @@ function BucketListBody({ items }: { items: Item[] }) {
         item={item}
         onToggle={() => toggleM.mutate({ id: item.id, done: !item.done })}
         onEdit={() => startEdit(item)}
-        onDelete={() => delM.mutate(item.id)}
+        onDelete={() => delM.mutate({ id: item.id })}
         onPin={() => pinM.mutate({ id: item.id, pinned: !isPinActive(item.pinned_at) })}
       />
     </li>
@@ -322,7 +326,7 @@ function BucketListBody({ items }: { items: Item[] }) {
         </>
       )}
       <Dialog open={editingItem !== null} onOpenChange={(open) => {
-        if (!open && !renameM.isPending) setEditingItem(null);
+        if (!open && !renameM.isPending && !delM.isPending) setEditingItem(null);
       }}>
         <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
           <DialogHeader>
@@ -340,6 +344,15 @@ function BucketListBody({ items }: { items: Item[] }) {
               onChange={(event) => setDraft(event.target.value)} disabled={renameM.isPending}
               className="min-h-32 [overflow-wrap:anywhere]" />
             {renameM.isError && <p role="alert" className="text-sm text-destructive">Couldn’t save your changes. Please try again.</p>}
+            {delM.isError && <p role="alert" className="text-sm text-destructive">Couldn’t delete your item. Please try again.</p>}
+            <div className="border-t border-border pt-3">
+              <Button type="button" variant="ghost"
+                disabled={renameM.isPending || delM.isPending}
+                onClick={() => editingItem && delM.mutate({ id: editingItem.id, fromEditor: true })}
+                className="px-0 text-destructive hover:bg-transparent hover:text-destructive">
+                <Trash2 /> {delM.isPending ? "Deleting…" : "Delete item"}
+              </Button>
+            </div>
             <DialogFooter className="gap-2">
               <Button type="button" variant="outline" disabled={renameM.isPending} onClick={() => setEditingItem(null)}>Cancel</Button>
               <Button type="submit" disabled={!draft.trim() || renameM.isPending}>{renameM.isPending ? "Saving…" : "Save changes"}</Button>
