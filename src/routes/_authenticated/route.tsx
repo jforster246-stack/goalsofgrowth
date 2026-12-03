@@ -4,8 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async ({ location }) => {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) throw redirect({ to: "/auth" });
+    // Local session check: no network round trip on every page change.
+    // Server functions still verify the token on each request.
+    const { data, error } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (error || !user) throw redirect({ to: "/auth" });
 
     // First-run onboarding: show /welcome once per device until completed.
     let onboarded = true;
@@ -18,7 +21,7 @@ export const Route = createFileRoute("/_authenticated")({
       throw redirect({ to: "/welcome" });
     }
 
-    return { user: data.user };
+    return { user };
   },
   component: () => <Outlet />,
 });

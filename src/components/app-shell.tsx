@@ -44,6 +44,9 @@ import { AppShellContext, useAppShell, type CustomFocus } from "@/components/app
 
 export { useAppShell };
 
+// Shared across page changes so the streak is recorded once per day, not on every page.
+const touchedDayRef: { current: string | null } = { current: null };
+
 export function AppShell({
   right,
   subtitle,
@@ -85,14 +88,14 @@ export function AppShell({
 
   useEffect(() => {
     supabase.auth
-      .getUser()
-      .then(({ data }) => setEmail(data.user?.email ?? null))
+      .getSession()
+      .then(({ data }) => setEmail(data.session?.user.email ?? null))
       .catch(() => {});
   }, []);
 
   // Records today for the streak — on open, when the app comes back into view,
   // when the day rolls over while open, and whenever something is ticked/saved.
-  const touchedDay = useRef<string | null>(null);
+  const touchedDay = touchedDayRef;
   useEffect(() => {
     const touch = () => {
       const today = localToday();
