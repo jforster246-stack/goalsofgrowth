@@ -72,7 +72,7 @@ function GalleryPage() {
         {months.map((month) => (
           <section key={month.key} aria-label={month.label}>
             <h2 className="border-b border-border pb-3 font-heading text-base text-foreground">{month.label}<span className="ml-2 text-sm text-muted-foreground">{month.entries.length}</span></h2>
-            <ul className="divide-y divide-border">
+            <ul className="mt-3 space-y-2">
               {month.entries.map((item) => {
                 const title = item.kind === "goal" ? item.stamp.title : item.win.title;
                 const style = item.kind === "goal" ? item.stamp : winStampStyle(item.win.kind, item.win.icon, item.win.accent);
@@ -80,11 +80,14 @@ function GalleryPage() {
                   <li key={item.kind === "goal" ? `goal-${item.stamp.key}` : `win-${item.win.id}`}>
                     <Button variant="ghost" aria-label={`${item.kind === "goal" ? "Goal" : "Win"}: ${title}`}
                       onClick={() => item.kind === "goal" ? setDetailGoal({ stamp: item.stamp, goal: goals?.find((goal) => goal.id === item.stamp.goalId) }) : setEditingWin(item.win)}
-                      className="h-auto w-full min-w-0 justify-start gap-4 whitespace-normal px-2 py-4 text-left">
+                      className="h-auto w-full min-w-0 justify-start gap-4 whitespace-normal rounded-2xl bg-card px-4 py-3 text-left text-card-foreground shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-card">
                       <Stamp icon={style.icon} accent={style.accent} className="size-12! shrink-0 sm:size-14!" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-heading text-sm leading-relaxed [overflow-wrap:anywhere]">{title}</span>
                         <span className="mt-1 block text-xs text-muted-foreground">{item.kind === "goal" ? "Completed goal" : "Logged win"}{item.date && ` · ${new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("en", { day: "numeric", month: "short" })}`}</span>
+                        {item.kind === "win" && item.win.note?.trim() && (
+                          <span className="mt-1.5 block whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{item.win.note}</span>
+                        )}
                       </span>
                     </Button>
                   </li>
