@@ -22,10 +22,11 @@ export type BucketItem = {
 };
 
 /** Shared item options for the list, random picks, Home and quick search. */
-export function BucketItemDetail({ item, onClose, initiallyEditing = false }: {
+export function BucketItemDetail({ item, onClose, initiallyEditing = false, pinToHome = false }: {
   item: BucketItem;
   onClose: () => void;
   initiallyEditing?: boolean;
+  pinToHome?: boolean;
 }) {
   const qc = useQueryClient();
   const { celebrate, openTimer } = useAppShell();
@@ -47,6 +48,7 @@ export function BucketItemDetail({ item, onClose, initiallyEditing = false }: {
       if (values.done) celebrate();
       await refresh();
       if (values.title !== undefined) setEditing(false);
+      if (pinToHome && values.pinned) onClose();
     },
   });
   const del = useMutation({
@@ -84,15 +86,19 @@ export function BucketItemDetail({ item, onClose, initiallyEditing = false }: {
               <Button variant="ghost" size="icon" title="Edit item" aria-label="Edit item" disabled={busy} onClick={() => setEditing(true)}><Pencil /></Button>
               <Button variant="ghost" size="icon" title="Delete item" aria-label="Delete item" disabled={busy} onClick={() => del.mutate()} className="text-destructive hover:text-destructive"><Trash2 /></Button>
             </div>
-            <Button variant="outline" disabled={busy} onClick={() => save.mutate({ pinned: !isPinActive(current.pinned_at) })}>
+            {!pinToHome && <Button variant="outline" disabled={busy} onClick={() => save.mutate({ pinned: !isPinActive(current.pinned_at) })}>
               <Pin /> {isPinActive(current.pinned_at) ? "Unpin this week" : "Pin this week"}
-            </Button>
+            </Button>}
             <div className="flex gap-2">
               {focusEnabled && <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => {
                 openTimer({ title: current.title, subtitle: "Bucket List 2027", onComplete: () => save.mutate({ done: true }) });
                 onClose();
               }}><Timer /> Timer</Button>}
-              <Button className="flex-1" disabled={busy} onClick={() => save.mutate({ done: !current.done })}><Check /> {current.done ? "Untick" : "Tick off"}</Button>
+              {pinToHome ? (
+                <Button className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal" disabled={busy} onClick={() => save.mutate({ pinned: true })}>
+                  <Pin /> Pin to home for a week
+                </Button>
+              ) : <Button className="flex-1" disabled={busy} onClick={() => save.mutate({ done: !current.done })}><Check /> {current.done ? "Untick" : "Tick off"}</Button>}
             </div>
           </>
         )}

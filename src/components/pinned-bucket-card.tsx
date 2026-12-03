@@ -82,7 +82,7 @@ export function PinnedBucketCard() {
           </Link>}
         </Button>
       )}
-      {opened && <BucketItemDetail key={opened.id} item={opened} onClose={() => setOpened(null)} />}
+      {opened && <BucketItemDetail key={opened.id} item={opened} pinToHome={opened.id === chosenItem?.id} onClose={() => setOpened(null)} />}
     </section>
   );
 }
