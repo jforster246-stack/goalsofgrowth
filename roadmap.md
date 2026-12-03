@@ -30,3 +30,4 @@
 
 - [x] Order the Add menu like the left menu: habit, dream, bucket list, routine, brain dump, hobby, win
 - [x] Add "My Moongrove" to the phone More menu after removing the header trophy button
+- [x] Add a delete option to the bucket list edit dialog, including from a random pick
