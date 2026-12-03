@@ -176,7 +176,7 @@ function GoalsListPage() {
             onReorder={handleReorder}
             className={
               view === "grid"
-                ? "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4"
+                ? "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4"
                 : "grid grid-cols-1 gap-4"
             }
           >
