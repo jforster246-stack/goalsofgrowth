@@ -157,6 +157,18 @@ export function PinnedBucketCard() {
             </li>
           ))}
         </ul>
+      ) : items.length ? (
+        <button
+          type="button"
+          onClick={surprise}
+          className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-sm transition-transform hover:-translate-y-0.5"
+        >
+          <Pin className="size-4 shrink-0 text-black/30" />
+          <span className="min-w-0 flex-1 font-heading text-sm text-black/50">
+            Nothing pinned this week. Tap for a random pick.
+          </span>
+          <Shuffle className="size-4 shrink-0 text-black/30" />
+        </button>
       ) : (
         <Link
           to="/bucketlist"
