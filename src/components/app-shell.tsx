@@ -1,4 +1,4 @@
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -54,7 +54,6 @@ export function AppShell({
   title,
   titleLeft,
   hideSettings,
-  hideSearch = false,
   hideFloatingAdd = false,
   children,
 }: {
@@ -65,14 +64,16 @@ export function AppShell({
   title?: string;
   titleLeft?: boolean;
   hideSettings?: boolean;
-  /** Keeps the bucket list search button out of the header (e.g. the home page). */
-  hideSearch?: boolean;
   hideFloatingAdd?: boolean;
   children: ReactNode;
 }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const router = useRouter();
+  // The bucket list search only belongs on the bucket list page itself.
+  const onBucketList = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/bucketlist"),
+  });
   const { data: profile } = useQuery(profileQueryOptions);
   const { data: goals } = useQuery(goalsQueryOptions);
 
@@ -228,7 +229,7 @@ export function AppShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              {!hideSearch && (
+              {onBucketList && (
                 <button
                   type="button"
                   aria-label="Search bucket list"

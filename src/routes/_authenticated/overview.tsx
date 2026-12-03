@@ -178,7 +178,7 @@ function OverviewPage() {
     : null;
 
   return (
-    <AppShell hideSearch>
+    <AppShell>
       <div className="mt-6 space-y-6">
         <TodayIntention />
 
