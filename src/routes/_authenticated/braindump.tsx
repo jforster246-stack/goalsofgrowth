@@ -21,6 +21,7 @@ import {
   toggleBrainDumpItem,
   updateBrainDumpItem,
 } from "@/lib/braindump.functions";
+import { insertBrainDumpAt, sortBrainDump } from "@/lib/brain-dump-order";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/braindump")({
@@ -76,9 +77,7 @@ function BrainDumpPage() {
 function BrainDumpList({ initial }: { initial: Item[] }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [items, setItems] = useState<Item[]>(() =>
-    [...initial].sort((a, b) => a.position - b.position),
-  );
+  const [items, setItems] = useState<Item[]>(() => sortBrainDump(initial));
   const [focus, setFocus] = useState<Focus | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [habitPrefill, setHabitPrefill] = useState<string | null>(null);
@@ -96,8 +95,8 @@ function BrainDumpList({ initial }: { initial: Item[] }) {
   useEffect(() => {
     setItems((current) => {
       const known = new Set(current.map((i) => i.id));
-      const fresh = initial.filter((i) => !known.has(i.id));
-      return fresh.length ? [...current, ...fresh] : current;
+      const fresh = sortBrainDump(initial.filter((i) => !known.has(i.id)));
+      return fresh.length ? [...fresh, ...current] : current;
     });
   }, [initial]);
 
@@ -146,19 +145,20 @@ function BrainDumpList({ initial }: { initial: Item[] }) {
     else timers.current.set(id, setTimeout(run, SAVE_DELAY));
   };
 
-  const insertAfter = (index: number, text = "", indent = 0) => {
+  /** Add a new line before display row `index`; 0 is the top of the list. */
+  const insertAt = (index: number, text = "", indent = 0) => {
     const item: Item = {
       id: crypto.randomUUID(),
       text,
       done: false,
-      position: index + 1,
+      position: index,
       indent,
     };
-    const next = [...items.slice(0, index + 1), item, ...items.slice(index + 1)];
+    const next = insertBrainDumpAt(items, index, item);
     setItems(next);
     setFocus({ id: item.id, caret: 0 });
     void createBrainDumpItem({
-      data: { id: item.id, text, position: index + 1, ...(indent ? { indent } : {}) },
+      data: { id: item.id, text, position: index, ...(indent ? { indent } : {}) },
     }).then(() => saveOrder(next));
   };
 
@@ -208,7 +208,7 @@ function BrainDumpList({ initial }: { initial: Item[] }) {
         setItems((list) => list.map((i, n) => (n === index ? { ...i, text: before } : i)));
         saveText(item.id, before, true);
       }
-      insertAfter(index, after, indent);
+      insertAt(index + 1, after, indent);
       return;
     }
 
@@ -286,12 +286,10 @@ function BrainDumpList({ initial }: { initial: Item[] }) {
   return (
     <>
       <div className="mt-4 rounded-2xl bg-white px-2 py-3 shadow-sm sm:px-4">
-        {active.map(renderRow)}
-
-        {/* The empty line at the bottom - tap it to start a new item. */}
+        {/* The empty line at the top - tap it to add a new idea above the rest. */}
         <button
           type="button"
-          onClick={() => insertAfter(items.length - 1)}
+          onClick={() => insertAt(0)}
           className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-black/[0.03]"
         >
           <span className="size-5 shrink-0 rounded-md border-2 border-black/15" />
@@ -299,6 +297,8 @@ function BrainDumpList({ initial }: { initial: Item[] }) {
             {items.length === 0 ? "Start typing your first idea…" : "To-do"}
           </span>
         </button>
+
+        {active.map(renderRow)}
 
         {completed.length > 0 && (
           <div className="mt-1 px-2">

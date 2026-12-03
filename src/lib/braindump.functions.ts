@@ -37,7 +37,8 @@ export const createBrainDumpItem = createServerFn({ method: "POST" })
         .from("brain_dump_items")
         .select("position");
       if (existingError) throw new Error(existingError.message);
-      position = (existing ?? []).reduce((max, i) => Math.max(max, i.position), 0) + 1;
+      // Newest first: a quick add lands at the top of the list.
+      position = (existing ?? []).reduce((min, i) => Math.min(min, i.position), 0) - 1;
     }
 
     const { data: item, error } = await supabase
