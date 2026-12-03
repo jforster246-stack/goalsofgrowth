@@ -38,3 +38,4 @@
 - [x] Order the brain dump newest first with the empty new-idea row at the top; verify add and delete.
 - [x] Match bucket list item text weight to habit rows.
 - [x] Put the next step under the heading and the buttons at the bottom of dream cards.
+- [x] Widen the left menu so every item name fits on one line.

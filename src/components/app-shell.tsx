@@ -158,7 +158,7 @@ export function AppShell({
   const focusEnabled = useFocusTimerEnabled();
 
   return (
-    <div className="relative min-h-dvh bg-background font-body text-foreground antialiased lg:pl-64">
+    <div className="relative min-h-dvh bg-background font-body text-foreground antialiased lg:pl-[20.5rem]">
       <div className="mg-aura pointer-events-none fixed inset-0 z-0" aria-hidden />
       <Sidebar onOpenSettings={() => setProfileOpen(true)} />
       {/* pb clears both the bottom nav and the floating + button (which sits at
@@ -312,7 +312,7 @@ export function AppShell({
 /** Desktop-only left rail: app identity, primary nav, and settings. */
 function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
-    <aside className="fixed inset-y-3 left-3 z-20 hidden w-56 flex-col rounded-3xl bg-card px-4 py-6 shadow-xl ring-1 ring-border lg:flex">
+    <aside className="fixed inset-y-3 left-3 z-20 hidden w-[18.5rem] flex-col rounded-3xl bg-card px-4 py-6 shadow-xl ring-1 ring-border lg:flex">
       <p className="px-2 font-heading text-xl tracking-wide text-foreground">Moongrove</p>
 
       <nav className="mt-8 flex flex-col">
