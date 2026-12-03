@@ -378,6 +378,7 @@ const BOTTOM_PRIMARY: NavItem[] = [
 ];
 const BOTTOM_MORE: NavItem[] = [
   { to: "/intentions", icon: Sparkles, label: "Intentions" },
+  { to: "/gallery", icon: Sparkle, label: "My Moongrove" },
   { to: "/bucketlist", icon: Mountain, label: "Bucket List 2027" },
   { to: "/routines", icon: ListChecks, label: "Routines and menus" },
   { to: "/braindump", icon: Brain, label: "Brain dump" },

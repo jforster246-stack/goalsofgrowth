@@ -5,6 +5,7 @@ import {
   Armchair,
   Brain,
   ListChecks,
+  Mountain,
   Plus,
   Repeat,
   Target,
@@ -16,6 +17,7 @@ import { HabitFormModal } from "@/components/habit-form-modal";
 import { WinFormModal } from "@/components/win-form-modal";
 import {
   BrainDumpQuickModal,
+  BucketListQuickModal,
   GoalFormModal,
   RoutineFormModal,
 } from "@/components/create-modals";
@@ -24,7 +26,7 @@ import { awaHobbiesQueryOptions } from "@/lib/goal-queries";
 import { useFocusTimerEnabled } from "@/lib/focus-timer";
 import { cn } from "@/lib/utils";
 
-type Create = "goal" | "habit" | "routine" | "braindump" | "win" | "hobbylog";
+type Create = "goal" | "habit" | "routine" | "braindump" | "win" | "hobbylog" | "bucketlist";
 
 /**
  * The "+" add button. In the header on desktop; a floating bottom-right button
@@ -44,12 +46,14 @@ export function AddMenu({ floating = false }: { floating?: boolean }) {
 
   const hobbyList = ((hobbies ?? []) as AwaHobby[]).filter((h) => !h.archived_at);
 
+  // Follows the left menu order: habit, dream, bucket list, routine, brain dump, hobby, win.
   const items: { label: string; Icon: typeof Plus; onClick: () => void }[] = [
-    { label: "Hobby log", Icon: Armchair, onClick: () => setCreating("hobbylog") },
-    { label: "Dream", Icon: Target, onClick: () => setCreating("goal") },
     { label: "Habit", Icon: Repeat, onClick: () => setCreating("habit") },
+    { label: "Dream", Icon: Target, onClick: () => setCreating("goal") },
+    { label: "Bucket list", Icon: Mountain, onClick: () => setCreating("bucketlist") },
     { label: "Routine", Icon: ListChecks, onClick: () => setCreating("routine") },
     { label: "Brain dump", Icon: Brain, onClick: () => setCreating("braindump") },
+    { label: "Hobby log", Icon: Armchair, onClick: () => setCreating("hobbylog") },
     ...(focusEnabled
       ? [{ label: "Focus session", Icon: Timer, onClick: () => openFocus() }]
       : []),
@@ -131,6 +135,7 @@ export function AddMenu({ floating = false }: { floating?: boolean }) {
       {creating === "habit" && <HabitFormModal onClose={dismiss} />}
       {creating === "routine" && <RoutineFormModal onClose={dismiss} />}
       {creating === "braindump" && <BrainDumpQuickModal onClose={dismiss} />}
+      {creating === "bucketlist" && <BucketListQuickModal onClose={dismiss} />}
       {creating === "win" && <WinFormModal onClose={dismiss} />}
     </>
   );

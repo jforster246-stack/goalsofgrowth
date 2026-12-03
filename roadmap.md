@@ -27,3 +27,6 @@
 - [x] Add bucket list search, including completed items
 - [x] Make bucket list items completable by clicking their names wherever shown
 - [x] Add account-wide bucket list quick search to every app page and verify completion
+
+- [x] Order the Add menu like the left menu: habit, dream, bucket list, routine, brain dump, hobby, win
+- [x] Add "My Moongrove" to the phone More menu after removing the header trophy button

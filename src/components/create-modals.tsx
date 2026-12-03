@@ -4,6 +4,7 @@ import { Plus, X } from "lucide-react";
 import { NewGoalForm } from "@/routes/_authenticated/goals.new";
 import { addChecklistItem, createChecklist } from "@/lib/checklists.functions";
 import { createBrainDumpItem } from "@/lib/braindump.functions";
+import { addBucketListItem } from "@/lib/bucketlist.functions";
 
 /** Shared bottom-sheet / centred-dialog chrome for the create flows. */
 function Sheet({
@@ -156,6 +157,48 @@ export function RoutineFormModal({ onClose }: { onClose: () => void }) {
 }
 
 /** Quick-capture a thought straight into the brain dump, without leaving. */
+export function BucketListQuickModal({ onClose }: { onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const [text, setText] = useState("");
+
+  const add = useMutation({
+    mutationFn: () => addBucketListItem({ data: { title: text.trim() } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["bucket-list"] });
+      onClose();
+    },
+  });
+
+  const canAdd = text.trim().length > 0 && !add.isPending;
+
+  return (
+    <Sheet title="Bucket list" onClose={onClose}>
+      <p className="mt-2 font-serif text-sm text-black/50">
+        Add something you'd love to do — it goes straight into your bucket list.
+      </p>
+      <input
+        autoFocus
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && canAdd) add.mutate();
+        }}
+        maxLength={300}
+        placeholder="Something you want to do…"
+        className="mt-4 w-full rounded-2xl bg-black/5 px-4 py-3 font-serif text-base placeholder:text-black/40 focus:outline-none focus:ring-1 focus:ring-olive/40"
+      />
+      <button
+        type="button"
+        onClick={() => add.mutate()}
+        disabled={!canAdd}
+        className="mt-4 w-full rounded-2xl bg-olive py-3.5 font-heading text-sm text-white shadow-sm transition-colors hover:bg-olive/90 disabled:opacity-40"
+      >
+        {add.isPending ? "Adding…" : "Add to bucket list"}
+      </button>
+    </Sheet>
+  );
+}
+
 export function BrainDumpQuickModal({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
