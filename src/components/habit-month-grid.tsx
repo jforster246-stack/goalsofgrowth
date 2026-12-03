@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { listHabitRange, toggleHabit } from "@/lib/habits.functions";
 import { habitWindowDates, TRACKER_WINDOW_DAYS } from "@/lib/habit-window";
 import { localToday } from "@/components/goal-ui";
+import { MoonPhase } from "@/components/home-cards";
 import { Motif } from "@/components/motif-icons";
 import { Loading } from "@/components/loading";
 import { cn } from "@/lib/utils";
@@ -580,7 +581,7 @@ function WeekStrip() {
           const isToday = date === today;
           const future = date > today;
           return (
-            <div key={date} className="flex flex-col items-center gap-1">
+            <div key={date} className="flex flex-col items-center gap-2">
               <span
                 className={cn(
                   "font-serif text-[11px]",
@@ -592,25 +593,21 @@ function WeekStrip() {
               <span
                 title={`${count} of ${total} habits`}
                 className={cn(
-                  "relative grid h-11 w-6 place-items-center overflow-hidden rounded-full bg-black/[0.06] font-mono text-[11px]",
+                  "grid size-9 place-items-center rounded-full sm:size-11",
                   isToday && "ring-2 ring-focus ring-offset-1",
                   future && "opacity-40",
                 )}
               >
-                {/* Fills from the bottom as more habits are ticked off that day. */}
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-0 bg-olive transition-[height] duration-500"
-                  style={{ height: `${frac * 100}%` }}
-                />
-                <span
-                  className={cn(
-                    "relative",
-                    frac >= 0.5 ? "text-white" : count > 0 ? "text-olive" : "text-black/30",
-                  )}
-                >
-                  {future ? "" : count}
-                </span>
+                {/* A waxing moon: fills round as more habits are ticked off that day. */}
+                <MoonPhase pct={frac * 100} className="size-9 text-olive sm:size-11" />
+              </span>
+              <span
+                className={cn(
+                  "font-mono text-[11px]",
+                  count > 0 ? "text-olive" : "text-black/30",
+                )}
+              >
+                {future ? "" : count}
               </span>
             </div>
           );
