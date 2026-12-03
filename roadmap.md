@@ -39,3 +39,4 @@
 - [x] Match bucket list item text weight to habit rows.
 - [x] Put the next step under the heading and the buttons at the bottom of dream cards.
 - [x] Widen the left menu so every item name fits on one line.
+- [x] Give dream cards a hover lift and open the goal when the card is clicked.

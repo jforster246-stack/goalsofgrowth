@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Archive, Check, Plus, Timer, Trophy, Undo2 } from "lucide-react";
 import { useFocusTimerEnabled } from "@/lib/focus-timer";
 import { accentOf, goalProgress, STAR_PATH } from "@/components/goal-ui";
@@ -172,6 +172,22 @@ export function NextStepPortrait({
 /* Goal card — the horizontally-scrolling "All goals" cards            */
 /* ------------------------------------------------------------------ */
 
+/** The lift a whole card gets on hover — the same press the habit ticks use. */
+const CARD_LIFT =
+  "cursor-pointer transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0.5 active:scale-[0.99] active:shadow-none";
+
+/**
+ * Clicks anywhere on a card open the goal. Clicks that land on one of the
+ * card's own controls (the tick, Focus, the drag handle) are left alone.
+ */
+function cardClick(onOpen?: () => void) {
+  if (!onOpen) return undefined;
+  return (e: MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button, a, [data-no-open]")) return;
+    onOpen();
+  };
+}
+
 export function GoalCard({
   goal,
   isGoalOfDay = false,
@@ -215,7 +231,13 @@ export function GoalCard({
       {dragHandle}
 
       {/* Modern style: a plain, quiet card */}
-      <div className="hidden min-h-[260px] flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 modern:flex">
+      <div
+        onClick={cardClick(onOpen)}
+        className={cn(
+          "hidden min-h-[260px] flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 modern:flex",
+          onOpen && CARD_LIFT,
+        )}
+      >
         <button type="button" onClick={onOpen} className="flex items-start gap-3 text-left">
           <MoonPhase
             pct={progress.pct}
@@ -263,9 +285,11 @@ export function GoalCard({
 
       {/* Traditional style: the ticket stub */}
       <div
+        onClick={cardClick(onOpen)}
         className={cn(
           "relative flex flex-col overflow-hidden rounded-sm bg-white shadow-sm modern:hidden",
           !complete && hasSteps ? "h-[360px]" : "h-[410px]",
+          onOpen && CARD_LIFT,
         )}
       >
         {/* Coloured top — stamp in the corner, title below */}
@@ -743,7 +767,13 @@ export function GoalCardCompact({
   const focusEnabled = useFocusTimerEnabled();
 
   return (
-    <div className="flex h-full flex-col gap-3 rounded-3xl bg-white p-3 shadow-sm ring-1 ring-black/5">
+    <div
+      onClick={cardClick(onOpen)}
+      className={cn(
+        "flex h-full flex-col gap-3 rounded-3xl bg-white p-3 shadow-sm ring-1 ring-black/5",
+        onOpen && CARD_LIFT,
+      )}
+    >
       {dragHandle}
       <button
         type="button"
