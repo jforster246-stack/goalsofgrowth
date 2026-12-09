@@ -173,7 +173,7 @@ export function NextStepPortrait({
 /* ------------------------------------------------------------------ */
 
 /** The lift a whole card gets on hover — the same press the habit ticks use. */
-const CARD_LIFT =
+export const CARD_LIFT =
   "cursor-pointer transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0.5 active:scale-[0.99] active:shadow-none";
 
 /**

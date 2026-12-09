@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { CARD_LIFT } from "@/components/home-cards";
 import { Button } from "@/components/ui/button";
 import { ModalShell } from "@/components/artwork-modal";
 import { Stamp } from "@/components/stamp";
@@ -72,21 +73,26 @@ function GalleryPage() {
         {months.map((month) => (
           <section key={month.key} aria-label={month.label}>
             <h2 className="border-b border-border pb-3 font-heading text-base text-foreground">{month.label}<span className="ml-2 text-sm text-muted-foreground">{month.entries.length}</span></h2>
-            <ul className="mt-3 space-y-2">
+            {/* One recent-win style card per achievement, laid out in a grid. */}
+            <ul className="mt-3 grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {month.entries.map((item) => {
                 const title = item.kind === "goal" ? item.stamp.title : item.win.title;
                 const style = item.kind === "goal" ? item.stamp : winStampStyle(item.win.kind, item.win.icon, item.win.accent);
+                const note = item.kind === "win" ? item.win.note?.trim() : "";
                 return (
-                  <li key={item.kind === "goal" ? `goal-${item.stamp.key}` : `win-${item.win.id}`}>
+                  <li key={item.kind === "goal" ? `goal-${item.stamp.key}` : `win-${item.win.id}`} className="flex">
                     <Button variant="ghost" aria-label={`${item.kind === "goal" ? "Goal" : "Win"}: ${title}`}
                       onClick={() => item.kind === "goal" ? setDetailGoal({ stamp: item.stamp, goal: goals?.find((goal) => goal.id === item.stamp.goalId) }) : setEditingWin(item.win)}
-                      className="h-auto w-full min-w-0 justify-start gap-4 whitespace-normal rounded-2xl bg-card px-4 py-3 text-left text-card-foreground shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-card">
-                      <Stamp icon={style.icon} accent={style.accent} className="size-12! shrink-0 sm:size-14!" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-heading text-sm leading-relaxed [overflow-wrap:anywhere]">{title}</span>
-                        <span className="mt-1 block text-xs text-muted-foreground">{item.kind === "goal" ? "Completed goal" : "Logged win"}{item.date && ` · ${new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("en", { day: "numeric", month: "short" })}`}</span>
-                        {item.kind === "win" && item.win.note?.trim() && (
-                          <span className="mt-1.5 block whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{item.win.note}</span>
+                      className={cn(
+                        "card-win h-full w-full min-w-0 flex-col items-center gap-2 whitespace-normal rounded-3xl p-5 text-center text-card-foreground hover:bg-[image:var(--s-win)]",
+                        CARD_LIFT,
+                      )}>
+                      <Stamp icon={style.icon} accent={style.accent} className="size-16 shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block font-display text-base leading-tight text-foreground [overflow-wrap:anywhere]">{title}</span>
+                        <span className="mt-1 block font-heading text-[10px] tracking-wide text-muted-foreground">{item.kind === "goal" ? "Completed goal" : "Logged win"}{item.date && ` · ${new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("en", { day: "numeric", month: "short" })}`}</span>
+                        {note && (
+                          <span className="mt-1.5 line-clamp-3 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{note}</span>
                         )}
                       </span>
                     </Button>

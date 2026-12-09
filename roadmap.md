@@ -44,3 +44,4 @@
 
 - [x] Remove bucket list top-nav search; align search, coloured random pick and add below the heading; verify desktop and phone.
 - [x] Make the This week habit strip fill with the dream-card moon instead of a pill bar; verify desktop and phone.
+- [x] Show Moongrove months as a grid of recent-win style cards; verify desktop and phone.
