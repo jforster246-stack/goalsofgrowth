@@ -70,3 +70,4 @@
 - [x] Clear type hierarchy for h1–h6 and base, medium and large paragraphs.
 - [x] Step dialog: name the goal the step belongs to and tag the pillar above it.
 - [x] Step dialog: clicking the dimmed area outside it closes it.
+- [x] Step dialog: put "Mark as done" and "Add this as a habit" side by side.
