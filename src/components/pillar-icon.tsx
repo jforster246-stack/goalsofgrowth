@@ -1,15 +1,15 @@
-import { ShieldCheck, Sparkles, Leaf, Fingerprint, HeartHandshake, Palette, HeartPulse, Compass, type LucideIcon } from "lucide-react";
+import { Motif } from "@/components/motif-icons";
 
-/** Shared visual identities for the eight yearly pillars, without altering saved goals. */
-const PILLAR_ICONS: Record<string, LucideIcon> = {
-  "Self-Trust": ShieldCheck,
-  "Self-Acceptance & Confidence": Sparkles,
-  "Inner Peace & Presence": Leaf,
-  "Independence & Identity": Fingerprint,
-  "Relationships & Community": HeartHandshake,
-  "Creativity & Learning": Palette,
-  "Health & Physical Wellbeing": HeartPulse,
-  "Adventure & Life Foundations": Compass,
+/** Each yearly pillar's icon, drawn from the same motif set as habits. */
+const PILLAR_ICONS: Record<string, string> = {
+  "Self-Trust": "m010", // rooted tree
+  "Self-Acceptance & Confidence": "m079", // stars
+  "Inner Peace & Presence": "m057", // moon
+  "Independence & Identity": "m052", // single flower
+  "Relationships & Community": "m024", // heart
+  "Creativity & Learning": "m007", // spiral
+  "Health & Physical Wellbeing": "m034", // apple
+  "Adventure & Life Foundations": "m078", // mountains
 };
 
 export function hasPillarIcon(title: string) {
@@ -17,6 +17,11 @@ export function hasPillarIcon(title: string) {
 }
 
 export function PillarIcon({ title, className }: { title: string; className?: string }) {
-  const Icon = PILLAR_ICONS[title];
-  return Icon ? <Icon className={className} strokeWidth={1.75} aria-hidden="true" data-pillar-icon={title} /> : null;
+  const id = PILLAR_ICONS[title];
+  if (!id) return null;
+  return (
+    <span className="contents" data-pillar-icon={title}>
+      <Motif id={id} {...(className ? { className } : {})} />
+    </span>
+  );
 }
