@@ -19,7 +19,7 @@ export const FONTS: { id: FontStyle; label: string; blurb: string; sample: strin
   {
     id: "pixel",
     label: "Pixel",
-    blurb: "Pixel headings, Inter for paragraph text",
+    blurb: "Pixel headings at one weight, Inter for paragraph text",
     sample: "VT323, ui-monospace, monospace",
   },
   {

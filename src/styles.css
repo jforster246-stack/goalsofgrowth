@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 /* `modern:` styles apply for every font style except Traditional. */
 @custom-variant modern (&:where(:root:not([data-font="traditional"]), :root:not([data-font="traditional"]) *));
+/* `traditional:` styles apply to the Traditional font style only. */
+@custom-variant traditional (&:where([data-font="traditional"], [data-font="traditional"] *));
 
 /*
  * Design system definition.
@@ -555,13 +557,55 @@ html:root[data-theme="flora"] {
 /*
  * Pixel font style — VT323 for headings and subheadings only. Body and
  * paragraph text stay Inter so long-form reading stays legible.
+ * VT323 ships in a single weight, so nothing is bolded in this style, and
+ * every text size is 5% larger than the default scale.
  */
 :root[data-font="pixel"] {
   --font-display: "VT323", ui-monospace, SFMono-Regular, monospace;
   --font-heading: "VT323", ui-monospace, monospace;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Scale text only: root rems still keep spacing and controls unchanged. */
+  --text-xs: calc(0.75rem * 1.05);
+  --text-sm: calc(0.875rem * 1.05);
+  --text-base: calc(1rem * 1.05);
+  --text-lg: calc(1.125rem * 1.05);
+  --text-xl: calc(1.25rem * 1.05);
+  --text-2xl: calc(1.5rem * 1.05);
+  --text-3xl: calc(1.875rem * 1.05);
+  --text-4xl: calc(2.25rem * 1.05);
+  --text-5xl: calc(3rem * 1.05);
+  --text-6xl: calc(3.75rem * 1.05);
+  --text-7xl: calc(4.5rem * 1.05);
+  --text-8xl: calc(6rem * 1.05);
+  --text-9xl: calc(8rem * 1.05);
 }
+
+/* Fixed-size typography follows the same Pixel-only enlargement. */
+:root[data-font="pixel"] body { font-size: calc(1rem * 1.05); }
+:root[data-font="pixel"] .text-\[0\.8rem\] { font-size: calc(0.8rem * 1.05); }
+:root[data-font="pixel"] .text-\[6\.5px\] { font-size: calc(6.5px * 1.05); }
+:root[data-font="pixel"] .text-\[8px\] { font-size: calc(8px * 1.05); }
+:root[data-font="pixel"] .text-\[9px\] { font-size: calc(9px * 1.05); }
+:root[data-font="pixel"] .text-\[10px\] { font-size: calc(10px * 1.05); }
+:root[data-font="pixel"] .text-\[11px\] { font-size: calc(11px * 1.05); }
+:root[data-font="pixel"] .text-\[11\.5px\] { font-size: calc(11.5px * 1.05); }
+:root[data-font="pixel"] .text-\[13px\] { font-size: calc(13px * 1.05); }
+:root[data-font="pixel"] .text-\[13\.9px\] { font-size: calc(13.9px * 1.05); }
+:root[data-font="pixel"] .text-\[15px\] { font-size: calc(15px * 1.05); }
+:root[data-font="pixel"] .text-\[22px\] { font-size: calc(22px * 1.05); }
+:root[data-font="pixel"] .text-\[26px\] { font-size: calc(26px * 1.05); }
+:root[data-font="pixel"] .text-\[28px\] { font-size: calc(28px * 1.05); }
+:root[data-font="pixel"] .text-\[34px\] { font-size: calc(34px * 1.05); }
+:root[data-font="pixel"] .text-\[40px\] { font-size: calc(40px * 1.05); }
+:root[data-font="pixel"] .text-\[44px\] { font-size: calc(44px * 1.05); }
+
+/*
+ * One weight only: a heavier weight would be synthesised by the browser and
+ * come out blurry, so anything medium or heavier is set to normal here.
+ */
+:root[data-font="pixel"] :is(h1, h2, h3, h4, h5, h6, b, strong) { font-weight: 400; }
+:root[data-font="pixel"] :is(.font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black) { font-weight: 400; }
 
 /* System font style — the device's own type (SF Pro on Apple devices). */
 :root[data-font="system"] {

@@ -16,6 +16,7 @@
 - Appearance: colour themes (`data-theme`, src/lib/theme.ts) and fonts (`data-font`, src/lib/font.ts) are independent; theme blocks in styles.css must never set `--font-*`. Why: users mix and match any colours with any font.
 
 - Modern text sizing is scoped to `data-font="modern"` through text tokens and fixed-size text overrides, never the root rem size. Why: typography can shrink without shrinking spacing or touch controls.
+- A font style's fixed-size text override must never sit on an element that also carries a token text size; use the `modern:` / `traditional:` variants so exactly one size utility applies. Why: an unlayered fixed-size override beats the token utility and changes which size the element gets instead of scaling it.
 
 - Full-strength accent backgrounds and pink gradient actions use theme-specific `--on-*` icon ink in styles.css. Why: dark icon ink cannot be reused on dark palettes; check gradient endpoints and every theme at 3:1 or better.
 

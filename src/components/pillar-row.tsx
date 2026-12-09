@@ -66,7 +66,7 @@ export function PillarRow({
         >
           <MoonPhase pct={progress.pct} className={cn("size-8 shrink-0", accent.text)} />
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2 font-heading text-[13px] leading-snug text-foreground modern:font-display modern:text-base">
+            <span className="flex items-center gap-2 font-heading text-base leading-snug text-foreground modern:font-display traditional:text-[13px]">
               <PillarIcon title={goal.title} className="size-5 shrink-0" />
               <span className="truncate">{goal.title}</span>
             </span>
