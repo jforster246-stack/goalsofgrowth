@@ -365,7 +365,6 @@ function GoalCardItem({
           dragHandle={dragHandle}
           onOpen={open}
           onAdd={open}
-          onFocus={() => next && openFocus(next.id)}
           onComplete={completeNext}
           onAddWin={() => winMutation.mutate()}
           onArchive={() => archiveMutation.mutate()}
@@ -376,7 +375,6 @@ function GoalCardItem({
           dragHandle={dragHandle}
           onOpen={open}
           onAdd={open}
-          onFocus={() => next && openFocus(next.id)}
           onComplete={completeNext}
           onAddWin={() => winMutation.mutate()}
           onArchive={() => archiveMutation.mutate()}

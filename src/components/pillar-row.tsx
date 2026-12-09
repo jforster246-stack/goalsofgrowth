@@ -5,7 +5,7 @@ import {
   CARD_LIFT,
   GoalCardActions,
   MoonPhase,
-  StepActionButtons,
+  NextStepContainer,
   cardClick,
   type HomeGoal,
 } from "@/components/home-cards";
@@ -21,7 +21,6 @@ export function PillarRow({
   goal,
   dragHandle,
   onOpen,
-  onFocus,
   onComplete,
   onAdd,
   onAddWin,
@@ -30,7 +29,6 @@ export function PillarRow({
   goal: HomeGoal;
   dragHandle?: ReactNode;
   onOpen?: () => void;
-  onFocus?: () => void;
   onComplete?: () => void;
   onAdd?: () => void;
   onAddWin?: () => void;
@@ -82,12 +80,15 @@ export function PillarRow({
         </button>
 
         <div className="border-t border-black/5 px-4 pb-4 pt-3">
-          <p className="font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
-            {complete ? "Complete" : "Next step"}
-          </p>
-          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#201b2f]">{stepText}</p>
-          <div className="mt-3">
-            {complete || !hasSteps ? (
+          <NextStepContainer
+            variant="modern"
+            accent={accent}
+            label={complete ? "Complete" : "Next step"}
+            stepText={stepText}
+            onComplete={complete || !hasSteps ? undefined : onComplete}
+          />
+          {(complete || !hasSteps) && (
+            <div className="mt-3">
               <GoalCardActions
                 variant="modern"
                 accent={accent}
@@ -96,15 +97,8 @@ export function PillarRow({
                 onAddWin={onAddWin}
                 onArchive={onArchive}
               />
-            ) : (
-              <StepActionButtons
-                variant="modern"
-                accent={accent}
-                onFocus={onFocus}
-                onComplete={onComplete}
-              />
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -181,7 +181,6 @@ export function GoalCard({
   goal,
   isGoalOfDay = false,
   onOpen,
-  onFocus,
   onComplete,
   onAdd,
   onAddWin,
@@ -191,7 +190,6 @@ export function GoalCard({
   goal: HomeGoal;
   isGoalOfDay?: boolean;
   onOpen?: () => void;
-  onFocus?: () => void;
   onComplete?: () => void;
   onAdd?: () => void;
   onAddWin?: () => void;
@@ -245,31 +243,26 @@ export function GoalCard({
           </span>
         </button>
 
-        {/* The next step sits right under the heading; the actions stay at the bottom. */}
-        <div className="mt-4">
-          <p className="whitespace-nowrap font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
-            {complete ? "Complete" : "Next step"}
-          </p>
-          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#201b2f]">{stepText}</p>
-        </div>
-
-        <div className="mt-auto pt-5">
-          {complete || !hasSteps ? (
-            <GoalCardActions
-              variant="modern"
-              accent={accent}
-              complete={complete}
-              onAdd={onAdd}
-              onAddWin={onAddWin}
-              onArchive={onArchive}
-            />
-          ) : (
-            <StepActionButtons
-              variant="modern"
-              accent={accent}
-              onFocus={onFocus}
-              onComplete={onComplete}
-            />
+        {/* The next step sits in its own container, tick on the right. */}
+        <div className="mt-auto pt-4">
+          <NextStepContainer
+            variant="modern"
+            accent={accent}
+            label={complete ? "Complete" : "Next step"}
+            stepText={stepText}
+            onComplete={complete || !hasSteps ? undefined : onComplete}
+          />
+          {(complete || !hasSteps) && (
+            <div className="mt-3">
+              <GoalCardActions
+                variant="modern"
+                accent={accent}
+                complete={complete}
+                onAdd={onAdd}
+                onAddWin={onAddWin}
+                onArchive={onArchive}
+              />
+            </div>
           )}
         </div>
       </div>
@@ -323,30 +316,15 @@ export function GoalCard({
             aria-hidden
           />
 
-          {!complete && hasSteps ? (
-            <div className="flex flex-1 items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <p className={cn("font-serif text-base italic", accent.text)}>Next Step:</p>
-                <p className="mt-1 line-clamp-2 font-serif text-sm leading-relaxed text-black">
-                  {stepText}
-                </p>
-              </div>
-              <StepActionButtons
-                variant="ticket"
-                accent={accent}
-                onFocus={onFocus}
-                onComplete={onComplete}
-              />
-            </div>
-          ) : (
-            <>
-              <p className={cn("font-serif text-base italic", accent.text)}>
-                {complete ? "Complete" : "Next Step:"}
-              </p>
-              <p className="mt-2 line-clamp-2 font-serif text-sm leading-relaxed text-black">
-                {stepText}
-              </p>
-
+          <div className="flex flex-1 flex-col">
+            <NextStepContainer
+              variant="ticket"
+              accent={accent}
+              label={complete ? "Complete" : "Next Step:"}
+              stepText={stepText}
+              onComplete={complete || !hasSteps ? undefined : onComplete}
+            />
+            {(complete || !hasSteps) && (
               <div className="mt-auto pt-4">
                 <GoalCardActions
                   variant="ticket"
@@ -357,8 +335,8 @@ export function GoalCard({
                   onArchive={onArchive}
                 />
               </div>
-            </>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Inverted (concave) corners — matching the side notches */}
@@ -384,56 +362,65 @@ export function GoalCard({
 }
 
 /**
- * Focus + tick for a goal's next step, sized to sit on the same line as the step
- * itself so the card stays short. The "Focus on this" label drops to a plain
- * icon on phones, where there's no room to spare.
+ * The next step in its own container: the step on the left, a single tick on the
+ * right. Pillar rows and cards use this so a step can be ticked without a focus
+ * timer beside it. With no step to tick — a finished pillar, or one with no steps
+ * yet — the container shows the summary on its own.
  */
-export function StepActionButtons({
+export function NextStepContainer({
   variant,
   accent,
-  onFocus,
+  label,
+  stepText,
   onComplete,
 }: {
   variant: "ticket" | "modern";
   accent: ReturnType<typeof accentOf>;
-  onFocus?: (() => void) | undefined;
+  label: string;
+  stepText: string;
   onComplete?: (() => void) | undefined;
 }) {
   const ticket = variant === "ticket";
-  const focusEnabled = useFocusTimerEnabled();
   return (
-    <div className={cn("flex items-center gap-2", ticket ? "shrink-0" : "w-full")}>
-      {focusEnabled && (
-        <button
-          type="button"
-          onClick={onFocus}
-          aria-label="Focus on this step"
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-2xl bg-black/[0.03] px-3 py-2.5 ring-1 ring-black/5",
+        ticket && "rounded-xl bg-black/[0.04] ring-0",
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span
           className={cn(
-            "flex items-center justify-center gap-2 rounded-xl text-white transition-colors",
-            ticket
-              ? cn("px-3.5 py-3 font-serif text-sm italic", accent.surface)
-              : "bg-focus px-3 py-2.5 text-sm font-medium hover:bg-focus/90",
-            !ticket && "flex-1",
+            "block font-heading text-[11px] tracking-[0.12em] text-[#928e9d]",
+            ticket && cn("font-serif text-[13px] italic tracking-normal", accent.text),
           )}
         >
-          <Timer className={ticket ? "size-5" : "size-4"} strokeWidth={1.75} />
-          <span className="hidden sm:inline">Focus on this</span>
+          {label}
+        </span>
+        <span
+          className={cn(
+            "mt-1 line-clamp-2 block text-sm leading-relaxed text-[#201b2f]",
+            ticket && "font-serif text-black",
+          )}
+        >
+          {stepText}
+        </span>
+      </span>
+      {onComplete && (
+        <button
+          type="button"
+          onClick={onComplete}
+          aria-label="Mark next step complete"
+          className={cn(
+            "grid shrink-0 place-items-center rounded-xl transition-colors",
+            ticket
+              ? cn("size-[46px] text-white", accent.deep)
+              : "size-[42px] text-black/55 ring-1 ring-black/10 hover:bg-black/5 hover:text-black",
+          )}
+        >
+          <Check className={ticket ? "size-6" : "size-5"} strokeWidth={2.25} />
         </button>
       )}
-      <button
-        type="button"
-        onClick={onComplete}
-        aria-label="Mark next step complete"
-        className={cn(
-          "grid shrink-0 place-items-center rounded-xl transition-colors",
-          ticket
-            ? cn("size-[46px] text-white", accent.deep)
-            : "size-[42px] text-black/55 ring-1 ring-black/10 hover:bg-black/5 hover:text-black",
-          !ticket && !focusEnabled && "w-full",
-        )}
-      >
-        <Check className={ticket ? "size-6" : "size-5"} strokeWidth={2.25} />
-      </button>
     </div>
   );
 }

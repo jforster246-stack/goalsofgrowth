@@ -79,3 +79,4 @@
 - [x] Add a Flora colour theme (lime, blush pink, black) from her reference image.
 - [x] Moongrove: completed goals open read-only with an edit icon for the stamp look.
 - [x] Keep gradients for the Wild berries theme as well as Moonlight; every other theme stays flat.
+- [x] Pillars: next step shown in its own container with the tick on the right; the "Focus on this" button removed from pillar rows and cards.
