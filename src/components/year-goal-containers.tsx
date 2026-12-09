@@ -23,19 +23,27 @@ export function YearGoalContainers({ goals, accent, onOpenGoal }: {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-heading text-sm leading-snug text-foreground">{goal.title}</span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{goal.total ? `${goal.done} of ${goal.total} steps` : "Reflection and reminders"}</span>
+                  {goal.total > 0 && (
+                    <span className="mt-1 block text-xs text-muted-foreground">{goal.done} of {goal.total} steps</span>
+                  )}
                 </span>
                 <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/year-goal:rotate-180" />
               </AccordionPrimitive.Trigger>
             </AccordionPrimitive.Header>
             <AccordionPrimitive.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
               <div className="mx-3 border-t border-border pb-3 pt-3">
-                <p className="text-xs font-medium text-muted-foreground">Next steps</p>
-                {steps.length > 0 ? (
-                  <ol className="mt-2 space-y-2">
-                    {steps.map((step, index) => <li key={step.id} className="flex gap-2 text-sm leading-relaxed text-foreground"><span aria-hidden className="shrink-0 text-muted-foreground">{index + 1}.</span><span>{step.title}</span></li>)}
-                  </ol>
-                ) : <p className="mt-2 text-sm italic leading-relaxed text-muted-foreground">{goal.total === 0 ? "This goal requires reflection and reminders, not action." : "Every step is done — nice work."}</p>}
+                {goal.total > 0 && (
+                  <>
+                    <p className="text-xs font-medium text-muted-foreground">Next steps</p>
+                    {steps.length > 0 ? (
+                      <ol className="mt-2 space-y-2">
+                        {steps.map((step, index) => <li key={step.id} className="flex gap-2 text-sm leading-relaxed text-foreground"><span aria-hidden className="shrink-0 text-muted-foreground">{index + 1}.</span><span>{step.title}</span></li>)}
+                      </ol>
+                    ) : (
+                      <p className="mt-2 text-sm italic leading-relaxed text-muted-foreground">Every step is done — nice work.</p>
+                    )}
+                  </>
+                )}
                 {onOpenGoal && <button type="button" onClick={() => onOpenGoal(goal.id)} className="mt-3 rounded-lg px-2 py-1.5 text-sm font-medium text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Open goal</button>}
               </div>
             </AccordionPrimitive.Content>

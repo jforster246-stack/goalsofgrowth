@@ -256,14 +256,6 @@ function GoalDetailBody({
       <section>
         <p className="font-heading text-sm text-olive">Next steps:</p>
 
-        {/* Some goals are meant to be sat with rather than worked through, so
-            an empty one says so instead of showing a bare add-a-step box. */}
-        {orderedSteps.length === 0 && (
-          <p className="mt-2 font-serif text-sm italic leading-relaxed text-muted-foreground">
-            This goal requires reflection and reminders, not action.
-          </p>
-        )}
-
         <Reorder.Group
           as="div"
           axis="y"
