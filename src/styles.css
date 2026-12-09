@@ -452,12 +452,15 @@ html:root[data-theme="notes"] {
   --font-serif: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-/* Pixel font style — VT323 everywhere (mono kept for tabular numbers). */
+/*
+ * Pixel font style — VT323 for headings and subheadings only. Body and
+ * paragraph text stay Inter so long-form reading stays legible.
+ */
 :root[data-font="pixel"] {
   --font-display: "VT323", ui-monospace, SFMono-Regular, monospace;
   --font-heading: "VT323", ui-monospace, monospace;
-  --font-body: "VT323", ui-monospace, monospace;
-  --font-serif: "VT323", ui-monospace, monospace;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 /* System font style — the device's own type (SF Pro on Apple devices). */

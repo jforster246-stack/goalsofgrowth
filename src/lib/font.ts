@@ -19,7 +19,7 @@ export const FONTS: { id: FontStyle; label: string; blurb: string; sample: strin
   {
     id: "pixel",
     label: "Pixel",
-    blurb: "Retro pixel type throughout",
+    blurb: "Pixel headings, Inter for paragraph text",
     sample: "VT323, ui-monospace, monospace",
   },
   {

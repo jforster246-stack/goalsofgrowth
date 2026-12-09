@@ -55,3 +55,5 @@
 - [x] Show each yearly pillar as an accordion row that drops down its goals for the year (list view); verify open/close, goal links and phone.
 
 - [x] Put goals inside pillars into habit-style expandable containers showing their next three steps; check desktop and phone.
+
+- [x] Pixel font style: pixel type for headings and subheadings only, Inter for paragraph text.
