@@ -5,6 +5,7 @@ import { accentOf, goalProgress, STAR_PATH } from "@/components/goal-ui";
 import { MoonPhase } from "@/components/moon-phase";
 import { Motif, TIME_MOTIF } from "@/components/motif-icons";
 import { Stamp } from "@/components/stamp";
+import { PillarIcon, hasPillarIcon } from "@/components/pillar-icon";
 import { YearGoalContainers } from "@/components/year-goal-containers";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ function Star({ className }: { className?: string }) {
 
 /** The goal's chosen motif, or the six-pointed star when none is set. */
 function GoalGlyph({ goal, className }: { goal: HomeGoal; className: string }) {
+  if (hasPillarIcon(goal.title)) return <PillarIcon title={goal.title} className={className} />;
   if (goal.icon) return <Motif id={goal.icon} className={className} />;
   return <Star className={className} />;
 }
@@ -238,8 +240,9 @@ export function GoalCard({
             className={cn("mt-0.5 size-10 shrink-0", accent.text)}
           />
           <span className="min-w-0 flex-1 pr-8">
-            <span className="line-clamp-2 block font-display text-lg leading-snug text-[#201b2f]">
-              {goal.title}
+            <span className="flex items-start gap-2 font-display text-lg leading-snug text-foreground">
+              <PillarIcon title={goal.title} className="mt-0.5 size-5 shrink-0" />
+              <span className="line-clamp-2">{goal.title}</span>
             </span>
             <span className="mt-1 block font-heading text-[10px] tracking-[0.12em] text-[#928e9d]">
               {hasSteps
@@ -303,11 +306,11 @@ export function GoalCard({
             accent.text,
           )}
         >
-          <Stamp
-            icon={goal.icon ?? null}
-            accent={goal.accent}
-            className="absolute right-5 top-5 size-14"
-          />
+          {hasPillarIcon(goal.title) ? (
+            <PillarIcon title={goal.title} className="absolute right-5 top-5 size-14" />
+          ) : (
+            <Stamp icon={goal.icon ?? null} accent={goal.accent} className="absolute right-5 top-5 size-14" />
+          )}
           <p className="line-clamp-3 font-heading text-2xl leading-[1.15]">
             {goal.title}
           </p>
@@ -789,8 +792,9 @@ export function GoalCardCompact({
         onClick={onOpen}
         className="flex flex-1 flex-col gap-2.5 text-left"
       >
-        {/* Lock-up: moon progress stands in for the icon */}
-        <div className="flex items-center gap-1.5 text-[#201b2f]">
+        {/* Pillar identity and moon progress remain separate. */}
+        <div className="flex items-center gap-1.5 text-foreground">
+          <PillarIcon title={goal.title} className="size-5 shrink-0" />
           <MoonPhase pct={progress.pct} className={cn("size-7 shrink-0", accent.text)} />
           <span className="font-heading text-[9px] tracking-[0.12em] text-[#928e9d]">
             {progress.complete ? "Done" : `${progress.pct}%`}

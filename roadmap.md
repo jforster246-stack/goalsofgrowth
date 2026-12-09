@@ -72,3 +72,4 @@
 - [x] Step dialog: clicking the dimmed area outside it closes it.
 - [x] Step dialog: put "Mark as done" and "Add this as a habit" side by side.
 - [x] Bucket list: ticking an item opens the Done section and brings the moved row into view.
+- [x] Give each yearly pillar a matching icon and verify list, grid, phone and pillar pages.

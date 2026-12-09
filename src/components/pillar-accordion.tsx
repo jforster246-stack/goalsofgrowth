@@ -9,6 +9,7 @@ import {
   type HomeGoal,
 } from "@/components/home-cards";
 import { cn } from "@/lib/utils";
+import { PillarIcon } from "@/components/pillar-icon";
 import { YearGoalContainers } from "@/components/year-goal-containers";
 
 /**
@@ -78,8 +79,9 @@ export function PillarAccordion({
                 className={cn("size-8 shrink-0", accent.text)}
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-heading text-[13px] leading-snug text-[#201b2f] modern:font-display modern:text-base">
-                  {goal.title}
+                <span className="flex items-center gap-2 font-heading text-[13px] leading-snug text-foreground modern:font-display modern:text-base">
+                  <PillarIcon title={goal.title} className="size-5 shrink-0" />
+                  <span className="truncate">{goal.title}</span>
                 </span>
                 <span className="mt-0.5 block truncate font-heading text-[10px] tracking-[0.12em] text-[#928e9d]">
                   {hasSteps
