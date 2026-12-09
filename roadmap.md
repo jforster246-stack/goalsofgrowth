@@ -85,7 +85,8 @@
 - [x] Pixel font style: no bold weights and all text 5% larger.
 - [x] Full habit tracker: rounded star boxes that fill when complete, with rotating colours per habit row.
 - [x] Full habit tracker: replace the time/category filter dropdown with selectable pill tags.
-- [x] Habits: ticking one off never changes its order — ticked habits stay in place on the Habits page and in the full tracker.
+- [x] Full tracker: ticking one off never changes its row order; daily habit lists use Done today toggles.
 - [x] Full habit tracker: the habit's icon is tinted with its row colour so it matches the star boxes.
 - [x] Stars inside filled habit-tracker day boxes are white in every theme and row colour.
 - [x] Combine tracker time-of-day and category tags without switching tabs; checked both date views and phone layout.
+- [x] Restore Done today toggles in daily habit lists while keeping full tracker rows fixed; verified desktop and phone, with partition and tracker-order tests.

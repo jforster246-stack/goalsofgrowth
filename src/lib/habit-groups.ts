@@ -12,11 +12,18 @@ export function habitGroupOptions(grouping: HabitGrouping) {
 }
 
 /**
- * The order habits are shown in: the order they were saved in. Ticking one off
- * never moves it, so a habit stays put while you work down the list.
+ * Full tracker rows stay in saved order, even when a day is ticked off.
  */
 export function habitDisplayOrder<T>(habits: readonly T[]): T[] {
   return [...habits];
+}
+
+/** Daily lists tuck completed habits under Done without changing saved order. */
+export function habitListSections<T extends { done: boolean }>(habits: readonly T[]) {
+  return {
+    active: habits.filter((habit) => !habit.done),
+    completed: habits.filter((habit) => habit.done),
+  };
 }
 
 export function groupHabits<T extends { time_of_day?: string | null; area?: string | null }>(

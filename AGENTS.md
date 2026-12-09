@@ -33,6 +33,7 @@
 
 - Full habit tracker grouping and filtering share the browser-safe habit-groups helper across date views; categories use the saved habit area, so changing views never changes habit data.
 - Tracker filter pills combine time and category options in one group; each selection supplies its grouping and key to both date views, avoiding a separate mode switch.
+- Daily habit lists use habitListSections for active/Done partitions; habitDisplayOrder applies only to fixed tracker rows, so completion has the right behaviour in each view.
 
 - Bucket list items open shared detail options from list rows, random picks, Home and search; only explicit completion controls tick them off. The shared editor keeps Save/Cancel and failed drafts intact so behaviour stays consistent everywhere.
 

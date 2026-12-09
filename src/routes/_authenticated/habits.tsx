@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, type SearchSchemaInput } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { CalendarClock, Plus } from "lucide-react";
+import { CalendarClock, ChevronDown, Plus } from "lucide-react";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { HabitRow, type HabitTime } from "@/components/home-cards";
 import { Motif, TIME_MOTIF } from "@/components/motif-icons";
@@ -15,6 +15,7 @@ import { frequencyLabel, isHabitDueToday, nextDueDate } from "@/lib/habit-schedu
 import { Loading } from "@/components/loading";
 import { HabitTracker } from "@/components/habit-month-grid";
 import { cn } from "@/lib/utils";
+import { habitListSections } from "@/lib/habit-groups";
 
 export const Route = createFileRoute("/_authenticated/habits")({
   validateSearch: (search: { new?: boolean } & SearchSchemaInput) => ({
@@ -215,8 +216,7 @@ function HabitsBody({
   );
 }
 
-/** One time-of-day group: header with a done/total count, then its habits in
- *  the order they were saved in — ticking one off never moves it. */
+/** Daily habits show unfinished rows first, with completed rows under Done. */
 function HabitSection({
   time,
   isNow,
@@ -228,7 +228,8 @@ function HabitSection({
   habits: Habit[];
   renderHabit: (habit: Habit) => React.ReactNode;
 }) {
-  const completed = habits.filter((h) => h.done);
+  const [showDone, setShowDone] = useState(false);
+  const { active, completed } = habitListSections(habits);
 
   return (
     <section>
@@ -256,11 +257,25 @@ function HabitSection({
       </div>
 
       <div className="mt-4 space-y-2">
-        {habits.map(renderHabit)}
+        {active.map(renderHabit)}
         {completed.length === habits.length && (
           <p className="rounded-2xl bg-white/60 py-4 text-center font-serif text-sm text-black/40">
             All done for now ✨
           </p>
+        )}
+        {completed.length > 0 && (
+          <div>
+            <button
+              type="button"
+              aria-expanded={showDone}
+              onClick={() => setShowDone((value) => !value)}
+              className="flex items-center gap-1.5 py-2 font-heading text-xs text-muted-foreground hover:text-foreground"
+            >
+              <ChevronDown className={cn("size-3.5 transition-transform", showDone && "rotate-180")} />
+              Done today ({completed.length})
+            </button>
+            {showDone && <div className="mt-2 space-y-2">{completed.map(renderHabit)}</div>}
+          </div>
         )}
       </div>
     </section>
