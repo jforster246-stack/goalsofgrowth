@@ -77,17 +77,26 @@ function weekDates(offset: number): string[] {
   });
 }
 
+/** The row's colour, so the habit's icon matches its star boxes. */
+function accentInk(accent: HabitRowAccent) {
+  return accent.idle.split(" ").find((c) => c.startsWith("text-")) ?? "text-olive";
+}
+
 /** The habit's icon + name for the left column. */
 function HabitLabel({
   icon,
   name,
+  accent,
 }: {
   icon: string | null;
   name: string;
+  accent: HabitRowAccent;
 }) {
   return (
     <span className="flex items-start gap-1.5 whitespace-nowrap">
-      {icon ? <Motif id={icon} className="size-4 shrink-0 text-olive" /> : null}
+      {icon ? (
+        <Motif id={icon} className={cn("size-4 shrink-0", accentInk(accent))} />
+      ) : null}
       <span className="font-serif text-xs leading-snug text-black/70">{name}</span>
     </span>
   );
@@ -367,7 +376,7 @@ function WindowView({
                     return (
                       <tr key={habit.id}>
                         <td className="sticky left-0 w-px bg-white pr-2">
-                          <HabitLabel icon={habit.icon} name={habit.name} />
+                          <HabitLabel icon={habit.icon} name={habit.name} accent={accent} />
                         </td>
                         {dates.map((date) => (
                           <td key={date}>
@@ -507,7 +516,7 @@ function WeekView({
                       )}
                     >
                       <div className="min-w-0 flex-1 pr-3">
-                        <HabitLabel icon={habit.icon} name={habit.name} />
+                        <HabitLabel icon={habit.icon} name={habit.name} accent={accent} />
                       </div>
                       <div className="grid w-[196px] shrink-0 grid-cols-7 sm:w-[266px]">
                         {dates.map((date) => {
