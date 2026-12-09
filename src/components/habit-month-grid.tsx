@@ -16,7 +16,6 @@ import { Loading } from "@/components/loading";
 import { cn } from "@/lib/utils";
 import { groupHabits, habitGroupOptions, type HabitGrouping } from "@/lib/habit-groups";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type GroupingProps = { grouping: HabitGrouping; filter: string };
 
@@ -205,15 +204,31 @@ export function HabitMonthGrid() {
             </Button>
           ))}
         </div>
-        <Select value={filter} onValueChange={setFilter}>
-          <SelectTrigger aria-label={grouping === "time" ? "Filter by time of day" : "Filter by category"} className="w-full bg-background sm:w-52">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{grouping === "time" ? "All times of day" : "All categories"}</SelectItem>
-            {habitGroupOptions(grouping).map((option) => <SelectItem key={option.key} value={option.key}>{option.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label={grouping === "time" ? "Filter by time of day" : "Filter by category"}
+        >
+          {[
+            { key: "all", label: grouping === "time" ? "All times of day" : "All categories" },
+            ...habitGroupOptions(grouping),
+          ].map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              aria-pressed={filter === option.key}
+              onClick={() => setFilter(option.key)}
+              className={cn(
+                "rounded-full border px-3 py-1.5 font-heading text-xs transition-colors",
+                filter === option.key
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                  : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {view === "days" ? (
