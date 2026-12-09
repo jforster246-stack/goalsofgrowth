@@ -89,13 +89,28 @@ function BucketListBody({ items }: { items: Item[] }) {
       refresh();
     },
   });
+  /** Bring a row that just moved into the Done section into view. */
+  const revealRow = (id: string) => {
+    const start = performance.now();
+    const tryNow = () => {
+      const el = document.getElementById(`bucket-item-${id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      if (performance.now() - start < 1200) requestAnimationFrame(tryNow);
+    };
+    requestAnimationFrame(tryNow);
+  };
+
   const toggleM = useMutation({
     mutationFn: (v: { id: string; done: boolean }) => update({ data: v }),
     onSuccess: (_r, v) => {
       if (v.done) {
         celebrate();
-        setShowDone(false);
+        setShowDone(true);
         setChosen((current) => current === v.id ? null : current);
+        revealRow(v.id);
       }
       refresh();
     },
@@ -121,7 +136,7 @@ function BucketListBody({ items }: { items: Item[] }) {
   const { pinned, active, completed } = bucketListSections(filterBucketListItems(items, search));
 
   const renderItem = (item: Item) => (
-    <li key={item.id}>
+    <li key={item.id} id={`bucket-item-${item.id}`}>
       <BucketRow
         item={item}
         onToggle={() => toggleM.mutate({ id: item.id, done: !item.done })}
