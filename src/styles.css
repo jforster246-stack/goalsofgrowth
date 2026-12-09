@@ -66,7 +66,7 @@
 :root {
   --radius: 0.625rem;
   --background: #fbfbfe; /* fresh near-white — the refreshed canvas */
-  /* Flat surfaces by default; only Moonlight opts into gradients. */
+  /* Flat surfaces by default; Moonlight and Wild berries opt into gradients. */
   --mg-canvas: var(--background);
   --mg-hero: var(--mg-1);
   --mg-chip: var(--mg-2);
@@ -74,7 +74,7 @@
   --mg-panel: color-mix(in srgb, var(--mg-1) 55%, white);
   --bottom-nav-surface: var(--background);
   /* Card surfaces + nav highlight — derived from the theme's accents.
-     Moonlight overrides these with its pink/blue/yellow palette. */
+     Moonlight and Wild berries override these with their own palettes. */
   --s-goal: color-mix(in srgb, var(--color-rose) 19%, white);
   --s-win: color-mix(in srgb, var(--color-sky) 18%, white);
   --s-btn: color-mix(in srgb, var(--color-rose) 40%, white);
@@ -263,9 +263,20 @@
   --color-star: #7a5560;
 }
 
-/* Wild berries — amethyst, faded copper and wine plum on soft lavender. */
+/* Wild berries — amethyst, faded copper and wine plum on soft lavender.
+   The second gradient theme: soft berry washes on a lavender canvas. */
 :root[data-theme="wild-berries"] {
   --background: #ece4ed;
+  --mg-canvas: radial-gradient(135% 125% at 30% 12%, #f5eff9 0%, #f6efe2 48%, #f4dae4 78%, #e2d7ef 100%);
+  --mg-hero: linear-gradient(140deg, var(--mg-1) 0%, var(--mg-2) 46%, var(--mg-3) 100%);
+  --mg-chip: linear-gradient(140deg, var(--mg-1), var(--mg-2) 60%, var(--mg-3));
+  --mg-cta: linear-gradient(90deg, var(--mg-1), var(--mg-2) 55%, var(--mg-3));
+  --mg-panel: linear-gradient(165deg, color-mix(in srgb, var(--mg-1) 55%, white) 0%, color-mix(in srgb, var(--mg-2) 50%, white) 50%, color-mix(in srgb, var(--mg-3) 55%, white) 100%);
+  --bottom-nav-surface: linear-gradient(to top, var(--background), color-mix(in srgb, var(--background) 95%, transparent), transparent);
+  --s-goal: linear-gradient(180deg, #f6f0fb 0%, #e3d7ef 100%);
+  --s-win: linear-gradient(160deg, #eef1f9 0%, #dbe1f2 100%);
+  --s-btn: linear-gradient(90deg, #dcb2c7 0%, #a85f7a 100%);
+  --s-tile: #eadcf0;
   --mg-1: #ece4f6;
   --mg-2: #f2e6d8;
   --mg-3: #f4dae4;
@@ -427,6 +438,14 @@ html:root[data-theme="flora"] {
   );
   --constellation-ink: color-mix(in oklab, var(--color-star) 70%, white);
   --constellation-glow: color-mix(in oklab, var(--color-star) 55%, transparent);
+}
+:root[data-theme="wild-berries"] {
+  --constellation-sky: radial-gradient(
+    130% 130% at 30% 15%,
+    color-mix(in oklab, var(--color-plum) 80%, var(--color-olive)) 0%,
+    color-mix(in oklab, var(--color-olive) 55%, black) 55%,
+    color-mix(in oklab, var(--color-olive) 25%, black) 100%
+  );
 }
 
 /* ============= Design tokens ============= */
@@ -685,7 +704,7 @@ html:root[data-theme="flora"] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Shared surfaces are flat except in Moonlight. */
+/* Shared surfaces are flat except in Moonlight and Wild berries. */
 /* ------------------------------------------------------------------ */
 .mg-aura { background: var(--mg-canvas); }
 .mg-hero { background: var(--mg-hero); }
@@ -694,8 +713,8 @@ html:root[data-theme="flora"] {
 .mg-panel { background: var(--mg-panel); }
 .bottom-nav-surface { background: var(--bottom-nav-surface); }
 
-/* Homepage card surfaces — theme-driven (Moonlight = pink/blue; others derive
-   from their own accent palette). */
+/* Homepage card surfaces — theme-driven (Moonlight = pink/blue, Wild berries =
+   amethyst/plum; others derive from their own accent palette). */
 .card-goal {
   background: var(--s-goal);
 }

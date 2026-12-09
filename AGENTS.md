@@ -46,4 +46,4 @@
 - Type hierarchy: h1–h6 and paragraph defaults live in the base layer of styles.css, sized from --text-* tokens, with text-p / text-p-md / text-p-lg utilities for base, medium and large paragraphs. Why: one consistent scale that every font style (including Modern scaling) follows.
 - Step ownership: the browser-safe step-owners helper names the goal a step sits on and the pillar above it, and listGoals annotates every step with it. Why: steps are pooled under a pillar, so anything showing a step can say where it came from.
 - Pillar visual identities use the shared browser-safe PillarIcon mapping across list, grid, compact cards and goal headings; leave progress moons and saved motif data intact. Why: the same pillar should be recognizable in every layout.
-- Shared background surfaces use flat default tokens in styles.css, with gradient overrides scoped to Moonlight only; this keeps every other theme flat.
+- Shared background surfaces use flat default tokens in styles.css, with gradient overrides scoped to Moonlight and Wild berries only; this keeps every other theme flat.

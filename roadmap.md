@@ -78,3 +78,4 @@
 - [x] Pillars: list rows and grid cards no longer show the year's goals; clicking opens the pillar, where the goals appear as containers.
 - [x] Add a Flora colour theme (lime, blush pink, black) from her reference image.
 - [x] Moongrove: completed goals open read-only with an edit icon for the stamp look.
+- [x] Keep gradients for the Wild berries theme as well as Moonlight; every other theme stays flat.
