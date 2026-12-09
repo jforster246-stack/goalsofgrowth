@@ -6,7 +6,6 @@ import { MoonPhase } from "@/components/moon-phase";
 import { Motif, TIME_MOTIF } from "@/components/motif-icons";
 import { Stamp } from "@/components/stamp";
 import { PillarIcon, hasPillarIcon } from "@/components/pillar-icon";
-import { YearGoalContainers } from "@/components/year-goal-containers";
 import { cn } from "@/lib/utils";
 
 export { MoonPhase } from "@/components/moon-phase";
@@ -170,7 +169,7 @@ export const CARD_LIFT =
  * Clicks anywhere on a card open the goal. Clicks that land on one of the
  * card's own controls (the tick, Focus, the drag handle) are left alone.
  */
-function cardClick(onOpen?: () => void) {
+export function cardClick(onOpen?: () => void) {
   if (!onOpen) return undefined;
   return (e: MouseEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("button, a, [data-no-open]")) return;
@@ -188,8 +187,6 @@ export function GoalCard({
   onAddWin,
   onArchive,
   dragHandle,
-  onOpenGoal,
-  twoColumns = false,
 }: {
   goal: HomeGoal;
   isGoalOfDay?: boolean;
@@ -200,10 +197,6 @@ export function GoalCard({
   onAddWin?: () => void;
   onArchive?: () => void;
   dragHandle?: ReactNode;
-  /** Opens one of the pillar's goals for the year straight from the card. */
-  onOpenGoal?: ((id: string) => void) | undefined;
-  /** Wide (list-view) cards list the year's goals in two columns. */
-  twoColumns?: boolean | undefined;
 }) {
   const accent = accentOf(goal);
   const progress = goalProgress(goal);
@@ -251,13 +244,6 @@ export function GoalCard({
             </span>
           </span>
         </button>
-
-        <YearGoalContainers
-          goals={goal.yearGoals ?? []}
-          accent={accent}
-          columns={twoColumns ? 2 : 1}
-          onOpenGoal={onOpenGoal}
-        />
 
         {/* The next step sits right under the heading; the actions stay at the bottom. */}
         <div className="mt-4">
@@ -335,13 +321,6 @@ export function GoalCard({
           <span
             className="absolute right-0 top-0 size-6 translate-x-1/2 -translate-y-1/2 rounded-full bg-background"
             aria-hidden
-          />
-
-          <YearGoalContainers
-            goals={goal.yearGoals ?? []}
-            accent={accent}
-            columns={twoColumns ? 2 : 1}
-            onOpenGoal={onOpenGoal}
           />
 
           {!complete && hasSteps ? (

@@ -42,7 +42,7 @@
 
 - Yearly pillars hold goals for the year via goals.parent_id; listGoals returns only top-level pillars (with their children's steps merged for progress), and a goal page shows either its year goals (pillar) or its steps (child). Why: pillars break into yearly goals, which break into steps.
 
-- Pillar dropdowns use YearGoalContainers; listGoals supplies each child's ordered steps, and nextGoalSteps selects three unfinished steps without changing saved data. Why: expandable previews must agree with the full goal's remaining work.
+- Pillar rows and cards never list their goals for the year; those goals appear only on the pillar page as YearGoalContainers, with listGoals supplying each child's ordered steps and nextGoalSteps selecting three unfinished steps. Why: the cards stay short, and the expandable previews must agree with the full goal's remaining work.
 - Type hierarchy: h1–h6 and paragraph defaults live in the base layer of styles.css, sized from --text-* tokens, with text-p / text-p-md / text-p-lg utilities for base, medium and large paragraphs. Why: one consistent scale that every font style (including Modern scaling) follows.
 - Step ownership: the browser-safe step-owners helper names the goal a step sits on and the pillar above it, and listGoals annotates every step with it. Why: steps are pooled under a pillar, so anything showing a step can say where it came from.
 - Pillar visual identities use the shared browser-safe PillarIcon mapping across list, grid, compact cards and goal headings; leave progress moons and saved motif data intact. Why: the same pillar should be recognizable in every layout.

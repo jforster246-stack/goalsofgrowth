@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
-import { ChevronRight, GripVertical, Pencil } from "lucide-react";
+import { GripVertical, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { accentOf, localToday } from "@/components/goal-ui";
@@ -14,6 +14,7 @@ import {
   type CompletedGoal,
 } from "@/components/goal-complete-prompt";
 import { StepActionsModal } from "@/components/step-actions-modal";
+import { YearGoalContainers } from "@/components/year-goal-containers";
 import { HabitFormModal } from "@/components/habit-form-modal";
 import { Loading } from "@/components/loading";
 import { goalQueryOptions } from "@/lib/goal-queries";
@@ -96,7 +97,7 @@ function GoalDetailBody({
       id: string;
       title: string;
       archived_at: string | null;
-      steps: { id: string; done: boolean }[];
+      steps: { id: string; title: string; done: boolean }[];
     }[];
   };
   goalId: string;
@@ -426,17 +427,18 @@ function GoalDetailBody({
   );
 }
 
-/** A yearly pillar's goals for the year; each opens its own page of steps. */
+/** A yearly pillar's goals for the year, as containers that drop down their next steps. */
 function YearGoals({
   pillarId,
   goals,
   accent,
 }: {
   pillarId: string;
-  goals: { id: string; title: string; steps: { id: string; done: boolean }[] }[];
-  accent: { deep: string; surface: string };
+  goals: { id: string; title: string; steps: { id: string; title: string; done: boolean }[] }[];
+  accent: ReturnType<typeof accentOf>;
 }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [draft, setDraft] = useState("");
   const add = useMutation({
     mutationFn: (title: string) => createGoal({ data: { title, parentId: pillarId } }),
@@ -448,25 +450,17 @@ function YearGoals({
   return (
     <section>
       <p className="font-heading text-sm text-olive">Goals for the year</p>
-      <div className="mt-4 space-y-2">
-        {goals.map((g) => {
-          const done = g.steps.filter((s) => s.done).length;
-          return (
-            <Link
-              key={g.id}
-              to="/goals/$goalId"
-              params={{ goalId: g.id }}
-              className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm transition-transform hover:-translate-y-0.5"
-            >
-              <span className="min-w-0 flex-1 font-serif text-sm text-black">{g.title}</span>
-              <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                {g.steps.length ? `${done}/${g.steps.length}` : "No steps yet"}
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-            </Link>
-          );
-        })}
-      </div>
+      <YearGoalContainers
+        goals={goals.map((g) => ({
+          id: g.id,
+          title: g.title,
+          done: g.steps.filter((s) => s.done).length,
+          total: g.steps.length,
+          steps: g.steps,
+        }))}
+        accent={accent}
+        onOpenGoal={(id) => navigate({ to: "/goals/$goalId", params: { goalId: id } })}
+      />
       <form
         onSubmit={(e) => {
           e.preventDefault();

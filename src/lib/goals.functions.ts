@@ -422,7 +422,7 @@ export const getGoal = createServerFn({ method: "GET" })
     const [childrenResult, parentResult] = await Promise.all([
       supabase
         .from("goals")
-        .select("id, title, accent, icon, archived_at, position, steps(id, done)")
+        .select("id, title, accent, icon, archived_at, position, steps(id, title, done)")
         .eq("parent_id", data.id)
         .order("position", { ascending: true })
         .order("created_at", { ascending: true }),

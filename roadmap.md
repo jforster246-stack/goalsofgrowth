@@ -75,3 +75,4 @@
 - [x] Give each yearly pillar a matching icon and verify list, grid, phone and pillar pages.
 - [x] Moongrove: clicking a win opens its details with a note, and an edit icon opens the edit sheet.
 - [x] Keep gradients exclusive to Moonlight; use flat surfaces in all other colour themes.
+- [x] Pillars: list rows and grid cards no longer show the year's goals; clicking opens the pillar, where the goals appear as containers.

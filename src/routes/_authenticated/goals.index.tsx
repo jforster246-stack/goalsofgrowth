@@ -5,7 +5,7 @@ import { Reorder, useDragControls } from "framer-motion";
 import { GripVertical, LayoutGrid, List, Plus, Timer } from "lucide-react";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { GoalCard, GoalCardCompact } from "@/components/home-cards";
-import { PillarAccordion } from "@/components/pillar-accordion";
+import { PillarRow } from "@/components/pillar-row";
 import { GoalCompletePrompt, completeGoal, type CompletedGoal } from "@/components/goal-complete-prompt";
 import {
   DIAMOND_PATH,
@@ -185,7 +185,7 @@ function GoalsListPage() {
                 key={goal.id}
                 goal={goal}
                 compact={compact}
-                accordion={view === "list"}
+                row={view === "list"}
               />
             ))}
           </Reorder.Group>
@@ -224,12 +224,12 @@ function GoalsListPage() {
 function DraggableGoalCard({
   goal,
   compact,
-  accordion,
+  row,
 }: {
   goal: Goal;
   compact: boolean;
-  /** List view shows the pillar as an accordion row that drops down its goals. */
-  accordion: boolean;
+  /** List view shows the pillar as a full-width row instead of a card. */
+  row: boolean;
 }) {
   const controls = useDragControls();
   return (
@@ -237,10 +237,9 @@ function DraggableGoalCard({
       <GoalCardItem
         goal={goal}
         compact={compact}
-        accordion={accordion}
-        twoColumns={accordion}
+        row={row}
         dragHandle={
-          accordion ? (
+          row ? (
             <button
               type="button"
               aria-label="Drag to reorder"
@@ -275,15 +274,13 @@ function GoalCardItem({
   goal,
   dragHandle,
   compact,
-  accordion,
-  twoColumns,
+  row,
 }: {
   goal: Goal;
   dragHandle?: ReactNode;
   compact?: boolean;
-  /** Show the pillar as an accordion row instead of a card. */
-  accordion?: boolean;
-  twoColumns?: boolean | undefined;
+  /** Show the pillar as a full-width row instead of a card. */
+  row?: boolean;
 }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -362,12 +359,11 @@ function GoalCardItem({
           onFocus={() => next && openFocus(next.id)}
           onComplete={completeNext}
         />
-      ) : accordion ? (
-        <PillarAccordion
+      ) : row ? (
+        <PillarRow
           goal={goal}
           dragHandle={dragHandle}
           onOpen={open}
-          onOpenGoal={(id) => navigate({ to: "/goals/$goalId", params: { goalId: id } })}
           onAdd={open}
           onFocus={() => next && openFocus(next.id)}
           onComplete={completeNext}
@@ -379,8 +375,6 @@ function GoalCardItem({
           goal={goal}
           dragHandle={dragHandle}
           onOpen={open}
-          onOpenGoal={(id) => navigate({ to: "/goals/$goalId", params: { goalId: id } })}
-          twoColumns={twoColumns}
           onAdd={open}
           onFocus={() => next && openFocus(next.id)}
           onComplete={completeNext}
