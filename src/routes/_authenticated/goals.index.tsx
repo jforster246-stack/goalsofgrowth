@@ -180,7 +180,7 @@ function GoalsListPage() {
             }
           >
             {order.map((goal) => (
-              <DraggableGoalCard key={goal.id} goal={goal} compact={compact} />
+              <DraggableGoalCard key={goal.id} goal={goal} compact={compact} wide={view === "list"} />
             ))}
           </Reorder.Group>
           {active.length === 0 && (
@@ -215,13 +215,22 @@ function GoalsListPage() {
 }
 
 /** Wraps a goal card so it can be dragged to reorder via its grip handle. */
-function DraggableGoalCard({ goal, compact }: { goal: Goal; compact: boolean }) {
+function DraggableGoalCard({
+  goal,
+  compact,
+  wide,
+}: {
+  goal: Goal;
+  compact: boolean;
+  wide: boolean;
+}) {
   const controls = useDragControls();
   return (
     <Reorder.Item as="div" value={goal} dragListener={false} dragControls={controls}>
       <GoalCardItem
         goal={goal}
         compact={compact}
+        twoColumns={wide}
         dragHandle={
           <button
             type="button"
@@ -247,10 +256,12 @@ function GoalCardItem({
   goal,
   dragHandle,
   compact,
+  twoColumns,
 }: {
   goal: Goal;
   dragHandle?: ReactNode;
   compact?: boolean;
+  twoColumns?: boolean | undefined;
 }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -334,6 +345,8 @@ function GoalCardItem({
           goal={goal}
           dragHandle={dragHandle}
           onOpen={open}
+          onOpenGoal={(id) => navigate({ to: "/goals/$goalId", params: { goalId: id } })}
+          twoColumns={twoColumns}
           onAdd={open}
           onFocus={() => next && openFocus(next.id)}
           onComplete={completeNext}

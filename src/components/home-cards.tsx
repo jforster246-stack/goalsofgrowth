@@ -13,6 +13,8 @@ export type HomeGoal = {
   accent: string;
   icon?: string | null;
   steps: { id: string; title: string; done: boolean }[];
+  /** A pillar's goals for the year, with how many of their own steps are ticked. */
+  yearGoals?: { id: string; title: string; done: number; total: number }[] | undefined;
 };
 
 /** Hollow six-pointed star, tinted via `text-*` + currentColor. */
@@ -188,6 +190,81 @@ function cardClick(onOpen?: () => void) {
   };
 }
 
+/**
+ * The pillar's goals for the year, listed on its preview card. Each row opens
+ * that goal; one whose every step is ticked shows a filled check.
+ */
+function YearGoalList({
+  goals,
+  accent,
+  columns = 1,
+  onOpenGoal,
+  className,
+}: {
+  goals?: { id: string; title: string; done: number; total: number }[] | undefined;
+  accent: ReturnType<typeof accentOf>;
+  columns?: 1 | 2;
+  onOpenGoal?: ((id: string) => void) | undefined;
+  className?: string;
+}) {
+  if (!goals || goals.length === 0) return null;
+  return (
+    <div className={cn("mt-4", className)}>
+      <p className="font-heading text-[10px] tracking-[0.12em] text-[#928e9d]">
+        Goals for the year
+      </p>
+      <ul
+        className={cn(
+          "mt-2 grid gap-x-4 gap-y-1.5",
+          columns === 2 ? "sm:grid-cols-2" : "grid-cols-1",
+        )}
+      >
+        {goals.map((child) => {
+          const complete = child.total > 0 && child.done === child.total;
+          const inner = (
+            <>
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-3.5 shrink-0 place-items-center rounded-full ring-1",
+                  complete ? cn(accent.deep, "ring-transparent") : "ring-black/15",
+                )}
+              >
+                {complete && <Check className="size-2.5 text-white" strokeWidth={3} />}
+              </span>
+              <span
+                className={cn(
+                  "truncate font-serif text-[11.5px] leading-snug",
+                  complete
+                    ? "text-black/35 line-through decoration-black/25"
+                    : "text-[#201b2f]/85",
+                )}
+              >
+                {child.title}
+              </span>
+            </>
+          );
+          return (
+            <li key={child.id} className="min-w-0">
+              {onOpenGoal ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenGoal(child.id)}
+                  className="flex w-full min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-60"
+                >
+                  {inner}
+                </button>
+              ) : (
+                <span className="flex w-full min-w-0 items-center gap-2">{inner}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function GoalCard({
   goal,
   isGoalOfDay = false,
@@ -198,6 +275,8 @@ export function GoalCard({
   onAddWin,
   onArchive,
   dragHandle,
+  onOpenGoal,
+  twoColumns = false,
 }: {
   goal: HomeGoal;
   isGoalOfDay?: boolean;
@@ -208,6 +287,10 @@ export function GoalCard({
   onAddWin?: () => void;
   onArchive?: () => void;
   dragHandle?: ReactNode;
+  /** Opens one of the pillar's goals for the year straight from the card. */
+  onOpenGoal?: ((id: string) => void) | undefined;
+  /** Wide (list-view) cards list the year's goals in two columns. */
+  twoColumns?: boolean | undefined;
 }) {
   const accent = accentOf(goal);
   const progress = goalProgress(goal);
@@ -254,6 +337,14 @@ export function GoalCard({
             </span>
           </span>
         </button>
+
+        <YearGoalList
+          goals={goal.yearGoals}
+          accent={accent}
+          columns={twoColumns ? 2 : 1}
+          onOpenGoal={onOpenGoal}
+        />
+
         {/* The next step sits right under the heading; the actions stay at the bottom. */}
         <div className="mt-4">
           <p className="whitespace-nowrap font-heading text-[11px] tracking-[0.12em] text-[#928e9d]">
@@ -288,7 +379,7 @@ export function GoalCard({
         onClick={cardClick(onOpen)}
         className={cn(
           "relative flex flex-col overflow-hidden rounded-sm bg-white shadow-sm modern:hidden",
-          !complete && hasSteps ? "h-[360px]" : "h-[410px]",
+          !complete && hasSteps ? "min-h-[360px]" : "min-h-[410px]",
           onOpen && CARD_LIFT,
         )}
       >
@@ -330,6 +421,13 @@ export function GoalCard({
           <span
             className="absolute right-0 top-0 size-6 translate-x-1/2 -translate-y-1/2 rounded-full bg-background"
             aria-hidden
+          />
+
+          <YearGoalList
+            goals={goal.yearGoals}
+            accent={accent}
+            columns={twoColumns ? 2 : 1}
+            onOpenGoal={onOpenGoal}
           />
 
           {!complete && hasSteps ? (

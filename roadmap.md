@@ -49,3 +49,5 @@
 - [x] Turn the 8 Self-Possession 2027 pillars into big dreams with 8 clickable goals each; remove old dreams and the Next steps section.
 
 - [x] Rename "Big Dreams" to "Yearly Pillars" everywhere (menu, page titles, new-pillar form, dialogs, landing/auth copy).
+
+- [x] Show the goals for the year on each pillar preview card (list + grid, both font styles); rows open that goal.

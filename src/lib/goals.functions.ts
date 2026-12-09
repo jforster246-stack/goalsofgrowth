@@ -170,13 +170,25 @@ export const listGoals = createServerFn({ method: "GET" })
     const all = goalsResult.data ?? [];
     // Only yearly pillars are listed; each carries its own steps plus the steps
     // of its goals for the year, so progress and "next step" span the whole pillar.
+    // Each pillar also carries its goals for the year, with their own tick counts,
+    // so the preview cards can list them.
     return all
       .filter((goal) => !goal.parent_id)
       .map((goal) => {
-        const childIds = new Set(all.filter((c) => c.parent_id === goal.id).map((c) => c.id));
+        const children = all.filter((c) => c.parent_id === goal.id);
+        const childIds = new Set(children.map((c) => c.id));
         return {
           ...goal,
           steps: steps.filter((step) => step.goal_id === goal.id || childIds.has(step.goal_id)),
+          yearGoals: children.map((child) => {
+            const own = steps.filter((step) => step.goal_id === child.id);
+            return {
+              id: child.id,
+              title: child.title,
+              done: own.filter((step) => step.done).length,
+              total: own.length,
+            };
+          }),
         };
       });
   });
