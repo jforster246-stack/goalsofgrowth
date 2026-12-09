@@ -415,6 +415,30 @@ html:root[data-theme="notes"] {
   --font-heading: "Faculty Glyphic", "Inter", sans-serif;
   --font-serif: "Fanwood Text", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /*
+   * Accordion open/close. Radix measures the panel and publishes its height on
+   * --radix-accordion-content-height, so the row opens and closes smoothly.
+   */
+  --animate-accordion-down: accordion-down 0.22s ease-out;
+  --animate-accordion-up: accordion-up 0.22s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
 }
 
 /*

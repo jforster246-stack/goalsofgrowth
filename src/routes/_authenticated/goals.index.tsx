@@ -5,6 +5,7 @@ import { Reorder, useDragControls } from "framer-motion";
 import { GripVertical, LayoutGrid, List, Plus, Timer } from "lucide-react";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { GoalCard, GoalCardCompact } from "@/components/home-cards";
+import { PillarAccordion } from "@/components/pillar-accordion";
 import { GoalCompletePrompt, completeGoal, type CompletedGoal } from "@/components/goal-complete-prompt";
 import {
   DIAMOND_PATH,
@@ -180,7 +181,12 @@ function GoalsListPage() {
             }
           >
             {order.map((goal) => (
-              <DraggableGoalCard key={goal.id} goal={goal} compact={compact} wide={view === "list"} />
+              <DraggableGoalCard
+                key={goal.id}
+                goal={goal}
+                compact={compact}
+                accordion={view === "list"}
+              />
             ))}
           </Reorder.Group>
           {active.length === 0 && (
@@ -218,11 +224,12 @@ function GoalsListPage() {
 function DraggableGoalCard({
   goal,
   compact,
-  wide,
+  accordion,
 }: {
   goal: Goal;
   compact: boolean;
-  wide: boolean;
+  /** List view shows the pillar as an accordion row that drops down its goals. */
+  accordion: boolean;
 }) {
   const controls = useDragControls();
   return (
@@ -230,21 +237,33 @@ function DraggableGoalCard({
       <GoalCardItem
         goal={goal}
         compact={compact}
-        twoColumns={wide}
+        accordion={accordion}
+        twoColumns={accordion}
         dragHandle={
-          <button
-            type="button"
-            aria-label="Drag to reorder"
-            onPointerDown={(e) => controls.start(e)}
-            className={cn(
-              "absolute z-20 grid size-8 cursor-grab touch-none place-items-center rounded-full transition-colors active:cursor-grabbing",
-              compact
-                ? "right-2 top-2 bg-black/5 text-black/40 hover:bg-black/10"
-                : "left-2 top-2 bg-white/25 text-white backdrop-blur hover:bg-white/40 modern:left-auto modern:right-3 modern:top-3 modern:bg-transparent modern:text-black/30 modern:backdrop-blur-none modern:hover:bg-black/5",
-            )}
-          >
-            <GripVertical className="size-4" strokeWidth={2} />
-          </button>
+          accordion ? (
+            <button
+              type="button"
+              aria-label="Drag to reorder"
+              onPointerDown={(e) => controls.start(e)}
+              className="absolute left-2 top-1/2 z-20 grid size-8 -translate-y-1/2 cursor-grab touch-none place-items-center rounded-full text-black/30 transition-colors hover:bg-black/5 active:cursor-grabbing"
+            >
+              <GripVertical className="size-4" strokeWidth={2} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="Drag to reorder"
+              onPointerDown={(e) => controls.start(e)}
+              className={cn(
+                "absolute z-20 grid size-8 cursor-grab touch-none place-items-center rounded-full transition-colors active:cursor-grabbing",
+                compact
+                  ? "right-2 top-2 bg-black/5 text-black/40 hover:bg-black/10"
+                  : "left-2 top-2 bg-white/25 text-white backdrop-blur hover:bg-white/40 modern:left-auto modern:right-3 modern:top-3 modern:bg-transparent modern:text-black/30 modern:backdrop-blur-none modern:hover:bg-black/5",
+              )}
+            >
+              <GripVertical className="size-4" strokeWidth={2} />
+            </button>
+          )
         }
       />
     </Reorder.Item>
@@ -256,11 +275,14 @@ function GoalCardItem({
   goal,
   dragHandle,
   compact,
+  accordion,
   twoColumns,
 }: {
   goal: Goal;
   dragHandle?: ReactNode;
   compact?: boolean;
+  /** Show the pillar as an accordion row instead of a card. */
+  accordion?: boolean;
   twoColumns?: boolean | undefined;
 }) {
   const navigate = useNavigate();
@@ -339,6 +361,18 @@ function GoalCardItem({
           onOpen={open}
           onFocus={() => next && openFocus(next.id)}
           onComplete={completeNext}
+        />
+      ) : accordion ? (
+        <PillarAccordion
+          goal={goal}
+          dragHandle={dragHandle}
+          onOpen={open}
+          onOpenGoal={(id) => navigate({ to: "/goals/$goalId", params: { goalId: id } })}
+          onAdd={open}
+          onFocus={() => next && openFocus(next.id)}
+          onComplete={completeNext}
+          onAddWin={() => winMutation.mutate()}
+          onArchive={() => archiveMutation.mutate()}
         />
       ) : (
         <GoalCard

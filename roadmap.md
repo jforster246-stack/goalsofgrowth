@@ -52,3 +52,4 @@
 
 - [x] Show the goals for the year on each pillar preview card (list + grid, both font styles); rows open that goal.
 - [x] Goals with no steps say "This goal requires reflection and reminders, not action." under Next steps.
+- [x] Show each yearly pillar as an accordion row that drops down its goals for the year (list view); verify open/close, goal links and phone.

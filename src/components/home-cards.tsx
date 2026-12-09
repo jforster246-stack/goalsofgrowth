@@ -194,7 +194,7 @@ function cardClick(onOpen?: () => void) {
  * The pillar's goals for the year, listed on its preview card. Each row opens
  * that goal; one whose every step is ticked shows a filled check.
  */
-function YearGoalList({
+export function YearGoalList({
   goals,
   accent,
   columns = 1,
@@ -495,7 +495,7 @@ export function GoalCard({
  * itself so the card stays short. The "Focus on this" label drops to a plain
  * icon on phones, where there's no room to spare.
  */
-function StepActionButtons({
+export function StepActionButtons({
   variant,
   accent,
   onFocus,
@@ -546,7 +546,7 @@ function StepActionButtons({
 }
 
 /** The wide buttons under a goal card: a finished goal, or one with no steps yet. */
-function GoalCardActions({
+export function GoalCardActions({
   variant,
   accent,
   complete,
