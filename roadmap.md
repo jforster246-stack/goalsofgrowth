@@ -66,3 +66,4 @@
 - [x] Remove the "reflection and reminders" text from goal rows, goal panels and goal pages.
 - [x] Reduce Modern font style text by 20% without changing other fonts; verify text sizes and page layout.
 - [x] Ensure icons on coloured action buttons and accent tiles meet 3:1 contrast across every theme.
+- [x] Pillars: show the goals for the year as expandable containers in the grid view too, not just in list view.

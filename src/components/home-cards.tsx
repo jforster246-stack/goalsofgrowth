@@ -2,9 +2,13 @@ import type { MouseEvent, ReactNode } from "react";
 import { Archive, Check, Plus, Timer, Trophy, Undo2 } from "lucide-react";
 import { useFocusTimerEnabled } from "@/lib/focus-timer";
 import { accentOf, goalProgress, STAR_PATH } from "@/components/goal-ui";
+import { MoonPhase } from "@/components/moon-phase";
 import { Motif, TIME_MOTIF } from "@/components/motif-icons";
 import { Stamp } from "@/components/stamp";
+import { YearGoalContainers } from "@/components/year-goal-containers";
 import { cn } from "@/lib/utils";
+
+export { MoonPhase } from "@/components/moon-phase";
 
 /** Minimal goal shape the Home cards need (kept loose so mock + real data both fit). */
 export type HomeGoal = {
@@ -30,24 +34,6 @@ function Star({ className }: { className?: string }) {
 function GoalGlyph({ goal, className }: { goal: HomeGoal; className: string }) {
   if (goal.icon) return <Motif id={goal.icon} className={className} />;
   return <Star className={className} />;
-}
-
-/**
- * A goal's progress as a waxing moon: new moon at 0%, first quarter at 50%,
- * full moon at 100%. The lit area fills with currentColor, so it picks up the
- * goal's accent colour from the parent.
- */
-export function MoonPhase({ pct, className }: { pct: number; className?: string }) {
-  const f = Math.max(0, Math.min(1, pct / 100));
-  const r = 46;
-  const b = r * Math.cos(Math.PI * f); // signed terminator half-width
-  const lit = `M 50 ${50 - r} A ${r} ${r} 0 0 1 50 ${50 + r} A ${Math.abs(b).toFixed(2)} ${r} 0 0 ${b > 0 ? 0 : 1} 50 ${50 - r} Z`;
-  return (
-    <svg viewBox="0 0 100 100" className={cn("block", className)} aria-hidden>
-      <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeWidth="3" />
-      {f > 0 && <path d={lit} fill="currentColor" />}
-    </svg>
-  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,81 +176,6 @@ function cardClick(onOpen?: () => void) {
   };
 }
 
-/**
- * The pillar's goals for the year, listed on its preview card. Each row opens
- * that goal; one whose every step is ticked shows a filled check.
- */
-export function YearGoalList({
-  goals,
-  accent,
-  columns = 1,
-  onOpenGoal,
-  className,
-}: {
-  goals?: { id: string; title: string; done: number; total: number }[] | undefined;
-  accent: ReturnType<typeof accentOf>;
-  columns?: 1 | 2;
-  onOpenGoal?: ((id: string) => void) | undefined;
-  className?: string;
-}) {
-  if (!goals || goals.length === 0) return null;
-  return (
-    <div className={cn("mt-4", className)}>
-      <p className="font-heading text-[10px] tracking-[0.12em] text-[#928e9d]">
-        Goals for the year
-      </p>
-      <ul
-        className={cn(
-          "mt-2 grid gap-x-4 gap-y-1.5",
-          columns === 2 ? "sm:grid-cols-2" : "grid-cols-1",
-        )}
-      >
-        {goals.map((child) => {
-          const complete = child.total > 0 && child.done === child.total;
-          const inner = (
-            <>
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-3.5 shrink-0 place-items-center rounded-full ring-1",
-                  complete ? cn(accent.deep, "ring-transparent") : "ring-black/15",
-                )}
-              >
-                {complete && <Check className="size-2.5 text-white" strokeWidth={3} />}
-              </span>
-              <span
-                className={cn(
-                  "truncate font-serif text-[11.5px] leading-snug",
-                  complete
-                    ? "text-black/35 line-through decoration-black/25"
-                    : "text-[#201b2f]/85",
-                )}
-              >
-                {child.title}
-              </span>
-            </>
-          );
-          return (
-            <li key={child.id} className="min-w-0">
-              {onOpenGoal ? (
-                <button
-                  type="button"
-                  onClick={() => onOpenGoal(child.id)}
-                  className="flex w-full min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-60"
-                >
-                  {inner}
-                </button>
-              ) : (
-                <span className="flex w-full min-w-0 items-center gap-2">{inner}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 export function GoalCard({
   goal,
   isGoalOfDay = false,
@@ -338,8 +249,8 @@ export function GoalCard({
           </span>
         </button>
 
-        <YearGoalList
-          goals={goal.yearGoals}
+        <YearGoalContainers
+          goals={goal.yearGoals ?? []}
           accent={accent}
           columns={twoColumns ? 2 : 1}
           onOpenGoal={onOpenGoal}
@@ -423,8 +334,8 @@ export function GoalCard({
             aria-hidden
           />
 
-          <YearGoalList
-            goals={goal.yearGoals}
+          <YearGoalContainers
+            goals={goal.yearGoals ?? []}
             accent={accent}
             columns={twoColumns ? 2 : 1}
             onOpenGoal={onOpenGoal}
