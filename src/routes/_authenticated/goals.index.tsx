@@ -244,7 +244,7 @@ function DraggableGoalCard({
               type="button"
               aria-label="Drag to reorder"
               onPointerDown={(e) => controls.start(e)}
-              className="absolute left-2 top-1/2 z-20 grid size-8 -translate-y-1/2 cursor-grab touch-none place-items-center rounded-full text-black/30 transition-colors hover:bg-black/5 active:cursor-grabbing"
+              className="absolute left-2 top-[1.875rem] z-20 grid size-8 -translate-y-1/2 cursor-grab touch-none place-items-center rounded-full text-black/30 transition-colors hover:bg-black/5 active:cursor-grabbing"
             >
               <GripVertical className="size-4" strokeWidth={2} />
             </button>
