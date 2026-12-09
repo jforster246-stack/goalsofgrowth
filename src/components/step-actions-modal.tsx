@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ArrowRight, Check, Repeat, Trash2, X } from "lucide-react";
 
 /**
@@ -14,7 +13,6 @@ export function StepActionsModal({
   goalName,
   pillarName,
   onClose,
-  onRename,
   onToggle,
   onDelete,
   onAddAsHabit,
@@ -33,8 +31,6 @@ export function StepActionsModal({
   onAddAsHabit: (name: string) => void;
   onGoToGoal?: () => void;
 }) {
-  const [name, setName] = useState(title);
-  const trimmed = name.trim();
 
   return (
     <div
@@ -47,7 +43,7 @@ export function StepActionsModal({
     >
       <div className="w-full max-w-md rounded-t-3xl bg-background p-6 shadow-xl [animation:rise_0.25s_both] sm:rounded-3xl">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl leading-none text-black">Step</h2>
+          <h2 className="font-display text-2xl leading-tight text-black">{goalName ?? pillarName}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -58,26 +54,13 @@ export function StepActionsModal({
           </button>
         </div>
 
-        {(goalName || pillarName) && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {goalName && (
-              <p className="font-heading text-sm leading-none text-black/60">{goalName}</p>
-            )}
-            {pillarName && pillarName !== goalName && (
-              <span className="rounded-full bg-black/5 px-2.5 py-1 font-heading text-[10px] tracking-[0.08em] text-black/70">
-                {pillarName}
-              </span>
-            )}
-          </div>
+        {pillarName && pillarName !== goalName && goalName && (
+          <span className="mt-2 inline-block rounded-full bg-black/5 px-2.5 py-1 font-heading text-[10px] tracking-[0.08em] text-black/70">
+            {pillarName}
+          </span>
         )}
 
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={240}
-          aria-label="Step title"
-          className="mt-5 w-full rounded-2xl bg-black/5 px-4 py-3 font-display text-base leading-tight focus:outline-none focus:ring-1 focus:ring-olive/40"
-        />
+        <p className="mt-5 font-display text-base leading-tight text-black">{title}</p>
 
         <div className="mt-4 space-y-2">
           {onGoToGoal ? (
@@ -92,19 +75,7 @@ export function StepActionsModal({
               Go to this goal
               <ArrowRight className="size-5" strokeWidth={2} />
             </button>
-          ) : (
-            <button
-              type="button"
-              disabled={!trimmed || trimmed === title}
-              onClick={() => {
-                onRename(trimmed);
-                onClose();
-              }}
-              className="w-full rounded-2xl bg-olive py-3.5 font-heading text-sm text-white transition-colors hover:bg-olive/90 disabled:opacity-40"
-            >
-              Save changes
-            </button>
-          )}
+          ) : null}
 
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -121,7 +92,7 @@ export function StepActionsModal({
 
             <button
               type="button"
-              onClick={() => onAddAsHabit(trimmed || title)}
+              onClick={() => onAddAsHabit(title)}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-black/5 py-3.5 font-heading text-sm text-black/70 transition-colors hover:bg-black/10"
             >
               <Repeat className="size-5" strokeWidth={2} />
