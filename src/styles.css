@@ -947,6 +947,11 @@ html:root[data-theme="flora"] {
 .bg-plum-deep svg { color: var(--on-plum-deep); }
 .bg-rose-deep svg { color: var(--on-rose-deep); }
 .bg-sky-deep svg { color: var(--on-sky-deep); }
+
+/* The habit tracker's filled day boxes always show a white star. */
+:is(.bg-sage, .bg-sky, .bg-gold, .bg-rose, .bg-plum, .bg-clay, .bg-olive) svg.day-star {
+  color: #ffffff;
+}
 .bg-focus svg { color: var(--on-focus); }
 .bg-primary svg { color: var(--on-primary); }
 .btn-pink, .btn-pink svg { color: var(--on-btn-pink); }

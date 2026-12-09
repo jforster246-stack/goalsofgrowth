@@ -130,7 +130,7 @@ function DayDot({
       className={cn(
         "grid place-items-center rounded-md border transition-[background-color,border-color,transform] enabled:cursor-pointer enabled:hover:scale-105 disabled:cursor-default",
         big ? "size-8 sm:size-9" : "size-5 sm:size-6",
-        done ? accent.done : accent.idle,
+        done ? cn(accent.done, "text-white") : accent.idle,
         !big && isToday && "ring-1 ring-focus ring-offset-1",
         disabled && !done && "opacity-40",
       )}
@@ -138,7 +138,7 @@ function DayDot({
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className={cn(big ? "size-4 sm:size-5" : "size-3 sm:size-3.5", !done && "opacity-30")}
+        className={cn("day-star", big ? "size-4 sm:size-5" : "size-3 sm:size-3.5", !done && "opacity-30")}
       >
         <path
           fill={done ? "currentColor" : "none"}

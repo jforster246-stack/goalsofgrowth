@@ -87,3 +87,4 @@
 - [x] Full habit tracker: replace the time/category filter dropdown with selectable pill tags.
 - [x] Habits: ticking one off never changes its order — ticked habits stay in place on the Habits page and in the full tracker.
 - [x] Full habit tracker: the habit's icon is tinted with its row colour so it matches the star boxes.
+- [x] Stars inside filled habit-tracker day boxes are white in every theme and row colour.
