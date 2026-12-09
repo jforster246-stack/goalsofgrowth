@@ -59,3 +59,5 @@
 - [x] Pixel font style: pixel type for headings and subheadings only, Inter for paragraph text.
 
 - [x] Bucket list: remove the large in-page title, keeping the single header at the top.
+
+- [x] Bucket list: show the pinned item at the top of the page, whether or not it is ticked off.

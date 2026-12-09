@@ -12,3 +12,22 @@ export function filterBucketListItems<T extends { title: string }>(items: T[], q
   if (!needle) return items;
   return items.filter((item) => item.title.toLocaleLowerCase().includes(needle));
 }
+
+/**
+ * Pinned items lead the page, most recently pinned first, whether or not they
+ * are ticked off; everything else keeps its saved order in the active and done
+ * sections. A pin holds until it is removed. Display only — saved data is
+ * never rewritten.
+ */
+export function bucketListSections<T extends { done: boolean; pinned_at: string | null }>(items: T[]) {
+  const isPinned = (item: T) => item.pinned_at !== null;
+  const pinTime = (item: T) => {
+    const t = Date.parse(item.pinned_at ?? "");
+    return Number.isNaN(t) ? 0 : t;
+  };
+  return {
+    pinned: items.filter(isPinned).sort((a, b) => pinTime(b) - pinTime(a)),
+    active: items.filter((item) => !isPinned(item) && !item.done),
+    completed: items.filter((item) => !isPinned(item) && item.done),
+  };
+}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { deepStrictEqual } from "node:assert";
-import { bucketListGroups, filterBucketListItems } from "./bucket-list-groups";
+import { bucketListGroups, bucketListSections, filterBucketListItems } from "./bucket-list-groups";
 
 test("ticking a bucket list item moves it out of active items into completed items", () => {
   const items = [{ id: "first", done: false }, { id: "second", done: false }];
@@ -31,4 +31,47 @@ test("search matches titles without regard to capitalisation and includes comple
 test("blank search keeps every item in its saved order", () => {
   const items = [{ title: "First" }, { title: "Second" }];
   deepStrictEqual(filterBucketListItems(items, "   "), items);
+});
+
+test("a pinned bucket list item leads the page and the rest keep their saved order", () => {
+  const items = [
+    { id: "first", done: false, pinned_at: null },
+    { id: "pinned", done: false, pinned_at: "2026-03-09T12:00:00Z" },
+    { id: "third", done: false, pinned_at: null },
+  ];
+  const sections = bucketListSections(items);
+  deepStrictEqual(sections.pinned.map((item) => item.id), ["pinned"]);
+  deepStrictEqual(sections.active.map((item) => item.id), ["first", "third"]);
+});
+
+test("a pinned item that is already ticked off still leads the page", () => {
+  const items = [
+    { id: "open", done: false, pinned_at: null },
+    { id: "watched", done: true, pinned_at: "2026-03-09T12:00:00Z" },
+  ];
+  const sections = bucketListSections(items);
+  deepStrictEqual(sections.pinned.map((item) => item.id), ["watched"]);
+  deepStrictEqual(sections.completed, []);
+});
+
+test("a pin keeps its item at the top however old the pin is", () => {
+  const items = [
+    { id: "first", done: false, pinned_at: null },
+    { id: "stale", done: false, pinned_at: "2026-03-01T12:00:00Z" },
+  ];
+  const sections = bucketListSections(items);
+  deepStrictEqual(sections.pinned.map((item) => item.id), ["stale"]);
+  deepStrictEqual(sections.active.map((item) => item.id), ["first"]);
+});
+
+test("the most recently pinned item leads when several are pinned", () => {
+  const items = [
+    { id: "older", done: false, pinned_at: "2026-03-05T12:00:00Z" },
+    { id: "newest", done: false, pinned_at: "2026-03-09T18:00:00Z" },
+    { id: "plain", done: false, pinned_at: null },
+  ];
+  deepStrictEqual(
+    bucketListSections(items).pinned.map((item) => item.id),
+    ["newest", "older"],
+  );
 });

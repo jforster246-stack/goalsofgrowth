@@ -3,10 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Check, ChevronDown, Pencil, Plus, Search, Shuffle, Trash2, X } from "lucide-react";
-import { bucketListGroups, filterBucketListItems } from "@/lib/bucket-list-groups";
+import { bucketListGroups, bucketListSections, filterBucketListItems } from "@/lib/bucket-list-groups";
 import { Button } from "@/components/ui/button";
 import { BucketItemDetail } from "@/components/bucket-item-detail";
-import { isPinActive } from "@/lib/bucket-pin";
 import { motifFor } from "@/lib/bucket-motif";
 import { PinButton } from "@/components/bucket-pin-button";
 import { AppShell, useAppShell } from "@/components/app-shell";
@@ -119,7 +118,7 @@ function BucketListBody({ items }: { items: Item[] }) {
 
   const doneCount = bucketListGroups(items).completed.length;
   const isSearching = search.trim().length > 0;
-  const { active, completed } = bucketListGroups(filterBucketListItems(items, search));
+  const { pinned, active, completed } = bucketListSections(filterBucketListItems(items, search));
 
   const renderItem = (item: Item) => (
     <li key={item.id}>
@@ -129,7 +128,7 @@ function BucketListBody({ items }: { items: Item[] }) {
         onEdit={() => startEdit(item)}
         onOpen={() => openItem(item)}
         onDelete={() => delM.mutate({ id: item.id })}
-        onPin={() => pinM.mutate({ id: item.id, pinned: !isPinActive(item.pinned_at) })}
+        onPin={() => pinM.mutate({ id: item.id, pinned: item.pinned_at === null })}
       />
     </li>
   );
@@ -245,8 +244,8 @@ function BucketListBody({ items }: { items: Item[] }) {
             <Pencil /> Edit item
           </Button>
           <PinButton
-            pinned={isPinActive(chosenItem.pinned_at)}
-            onClick={() => pinM.mutate({ id: chosenItem.id, pinned: !isPinActive(chosenItem.pinned_at) })}
+            pinned={chosenItem.pinned_at !== null}
+            onClick={() => pinM.mutate({ id: chosenItem.id, pinned: chosenItem.pinned_at === null })}
             label
           />
           {items.length > 1 && (
@@ -271,6 +270,12 @@ function BucketListBody({ items }: { items: Item[] }) {
         </div>
       ) : (
         <>
+          {pinned.length > 0 && (
+            <section>
+              <p className="px-3 pb-1 text-xs text-muted-foreground">Pinned</p>
+              <ul aria-label="Pinned bucket list items" className="space-y-2">{pinned.map(renderItem)}</ul>
+            </section>
+          )}
           {active.length > 0 ? (
             <ul aria-label="Bucket list items" className="space-y-2">{active.map(renderItem)}</ul>
           ) : (
@@ -365,7 +370,7 @@ function BucketRow({
         <Check className="size-6" strokeWidth={2.5} />
       </button>
 
-      <PinButton pinned={isPinActive(item.pinned_at)} onClick={onPin} title={item.title} />
+      <PinButton pinned={item.pinned_at !== null} onClick={onPin} title={item.title} />
 
       <button
         type="button"
