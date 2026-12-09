@@ -450,7 +450,40 @@ html:root[data-theme="notes"] {
   --font-display: "Unbounded", "Inter", sans-serif;
   --font-heading: "Unbounded", "Inter", sans-serif;
   --font-serif: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Scale text only: root rems still keep spacing and controls unchanged. */
+  --text-xs: 0.6rem;
+  --text-sm: 0.7rem;
+  --text-base: 0.8rem;
+  --text-lg: 0.9rem;
+  --text-xl: 1rem;
+  --text-2xl: 1.2rem;
+  --text-3xl: 1.5rem;
+  --text-4xl: 1.8rem;
+  --text-5xl: 2.4rem;
+  --text-6xl: 3rem;
+  --text-7xl: 3.6rem;
+  --text-8xl: 4.8rem;
+  --text-9xl: 6.4rem;
 }
+
+/* Fixed-size typography follows the same Modern-only reduction. */
+:root[data-font="modern"] body { font-size: 0.8rem; }
+:root[data-font="modern"] .text-\[0\.8rem\] { font-size: 0.64rem; }
+:root[data-font="modern"] .text-\[6\.5px\] { font-size: 5.2px; }
+:root[data-font="modern"] .text-\[8px\] { font-size: 6.4px; }
+:root[data-font="modern"] .text-\[9px\] { font-size: 7.2px; }
+:root[data-font="modern"] .text-\[10px\] { font-size: 8px; }
+:root[data-font="modern"] .text-\[11px\] { font-size: 8.8px; }
+:root[data-font="modern"] .text-\[11\.5px\] { font-size: 9.2px; }
+:root[data-font="modern"] .text-\[13px\] { font-size: 10.4px; }
+:root[data-font="modern"] .text-\[13\.9px\] { font-size: 11.12px; }
+:root[data-font="modern"] .text-\[15px\] { font-size: 12px; }
+:root[data-font="modern"] .text-\[22px\] { font-size: 17.6px; }
+:root[data-font="modern"] .text-\[26px\] { font-size: 20.8px; }
+:root[data-font="modern"] .text-\[28px\] { font-size: 22.4px; }
+:root[data-font="modern"] .text-\[34px\] { font-size: 27.2px; }
+:root[data-font="modern"] .text-\[40px\] { font-size: 32px; }
+:root[data-font="modern"] .text-\[44px\] { font-size: 35.2px; }
 
 /*
  * Pixel font style — VT323 for headings and subheadings only. Body and

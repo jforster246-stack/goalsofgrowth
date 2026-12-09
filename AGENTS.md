@@ -15,6 +15,8 @@
 
 - Appearance: colour themes (`data-theme`, src/lib/theme.ts) and fonts (`data-font`, src/lib/font.ts) are independent; theme blocks in styles.css must never set `--font-*`. Why: users mix and match any colours with any font.
 
+- Modern text sizing is scoped to `data-font="modern"` through text tokens and fixed-size text overrides, never the root rem size. Why: typography can shrink without shrinking spacing or touch controls.
+
 - Routine editor text fields auto-size to their content and container width, with fixed grid tracks for actions; this keeps long steps readable and touch controls stable across screen sizes.
 
 - Keep the retired Observatory URL as a redirect to the wins page so old bookmarks remain usable; retain historical collectible data without loading it in the active UI.
