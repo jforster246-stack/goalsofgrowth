@@ -148,8 +148,7 @@ function BucketListBody({ items }: { items: Item[] }) {
   return (
     <div className="w-full space-y-5 py-4">
       <div>
-        <h1 className="font-display text-4xl text-foreground">Bucket List 2027</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {items.length === 0
             ? "Everything you want to do, see and try next year."
             : `${doneCount} of ${items.length} ticked off`}

@@ -57,3 +57,5 @@
 - [x] Put goals inside pillars into habit-style expandable containers showing their next three steps; check desktop and phone.
 
 - [x] Pixel font style: pixel type for headings and subheadings only, Inter for paragraph text.
+
+- [x] Bucket list: remove the large in-page title, keeping the single header at the top.
