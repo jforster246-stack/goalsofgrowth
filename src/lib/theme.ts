@@ -8,7 +8,8 @@ export type ThemeId =
   | "wild-berries"
   | "mono"
   | "cobalt"
-  | "notes";
+  | "notes"
+  | "flora";
 
 export const THEMES: {
   id: ThemeId;
@@ -64,6 +65,12 @@ export const THEMES: {
     label: "Notes",
     blurb: "Clean whites and soft greys with a sunny yellow",
     swatches: ["#ffffff", "#f2f2f7", "#ffd60a", "#8e8e93", "#1c1c1e", "#e0a800"],
+  },
+  {
+    id: "flora",
+    label: "Flora",
+    blurb: "Fresh lime, blush pink and black",
+    swatches: ["#d9f59a", "#f9d3d6", "#8fbf5a", "#e88a9a", "#3a3a9a", "#111111"],
   },
 ];
 

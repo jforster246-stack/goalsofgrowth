@@ -379,6 +379,39 @@ html:root[data-theme="notes"] {
   --ring: #f5c400;
 }
 
+html:root[data-theme="flora"] {
+  --background: #f6fbe9;
+  --mg-1: #ffffff;
+  --mg-2: #fbfdf4;
+  --mg-3: #f6fbe9;
+
+  --color-olive: #111111;
+  --color-focus: #111111;
+  --color-sage: #8fbf5a;
+  --color-gold: #d9f59a;
+  --color-gold-deep: #5f8f2e;
+  --color-clay: #e88a9a;
+  --color-clay-deep: #b44a5f;
+  --color-plum: #9a9ad8;
+  --color-plum-deep: #3a3a9a;
+  --color-rose: #f9d3d6;
+  --color-rose-deep: #c2566c;
+  --color-sky: #c9eaa0;
+  --color-sky-deep: #4f7a2a;
+  --color-star: #e88a9a;
+
+  --s-goal: #ffffff;
+  --s-win: #fff6f7;
+  --s-btn: #111111;
+  --s-tile: #e6f9b8;
+  --nav-active-bg: #d9f59a;
+  --nav-active-fg: #111111;
+  --tarot-ink: #b44a5f;
+  --border: #e3efc9;
+  --input: #e3efc9;
+  --ring: #8fbf5a;
+}
+
 /* Constellation cards: sky + stars derived from whichever theme is active. */
 :root {
   --constellation-sky: color-mix(in oklab, var(--color-olive) 55%, black);
@@ -819,6 +852,24 @@ html:root[data-theme="notes"] {
   --on-focus: #ffffff;
   --on-primary: #ffffff;
   --on-btn-pink: #000000;
+  --on-tile-pink: #000000;
+}
+:root[data-theme="flora"] {
+  --on-sage: #000000;
+  --on-gold: #000000;
+  --on-clay: #000000;
+  --on-plum: #000000;
+  --on-rose: #000000;
+  --on-sky: #000000;
+  --on-olive: #ffffff;
+  --on-gold-deep: #ffffff;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #ffffff;
+  --on-sky-deep: #ffffff;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #ffffff;
   --on-tile-pink: #000000;
 }
 .bg-sage svg { color: var(--on-sage); }
