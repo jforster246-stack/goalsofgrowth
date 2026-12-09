@@ -11,6 +11,14 @@ export function habitGroupOptions(grouping: HabitGrouping) {
   return [...(grouping === "time" ? HABIT_TIMES : HABIT_AREAS), { key: "other", label: "Other" }];
 }
 
+/**
+ * The order habits are shown in: the order they were saved in. Ticking one off
+ * never moves it, so a habit stays put while you work down the list.
+ */
+export function habitDisplayOrder<T>(habits: readonly T[]): T[] {
+  return [...habits];
+}
+
 export function groupHabits<T extends { time_of_day?: string | null; area?: string | null }>(
   habits: T[],
   grouping: HabitGrouping,

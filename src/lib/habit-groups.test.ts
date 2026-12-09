@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { deepStrictEqual } from "node:assert";
-import { groupHabits } from "./habit-groups";
+import { groupHabits, habitDisplayOrder } from "./habit-groups";
 
 const habits = [
   { id: "walk", time_of_day: "evening", area: "health" },
@@ -30,4 +30,14 @@ test("category filter shows only the chosen area", () => {
 
 test("an empty category returns no habits", () => {
   deepStrictEqual(groupHabits(habits, "category", "work"), []);
+});
+
+test("ticking a habit off does not change the order of the list", () => {
+  const before = [
+    { id: "walk", done: false, days: 3 },
+    { id: "read", done: false, days: 1 },
+    { id: "tidy", done: false, days: 2 },
+  ];
+  const after = before.map((h) => (h.id === "read" ? { ...h, done: true, days: 9 } : h));
+  deepStrictEqual(habitDisplayOrder(after).map((h) => h.id), ["walk", "read", "tidy"]);
 });

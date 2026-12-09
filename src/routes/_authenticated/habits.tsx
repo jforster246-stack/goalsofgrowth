@@ -215,8 +215,8 @@ function HabitsBody({
   );
 }
 
-/** One time-of-day group: header with a done/total count, the active habits,
- *  and a reveal for the ones already ticked off today (so a mistap is undoable). */
+/** One time-of-day group: header with a done/total count, then its habits in
+ *  the order they were saved in — ticking one off never moves it. */
 function HabitSection({
   time,
   isNow,
@@ -228,8 +228,6 @@ function HabitSection({
   habits: Habit[];
   renderHabit: (habit: Habit) => React.ReactNode;
 }) {
-  const [showDone, setShowDone] = useState(false);
-  const active = habits.filter((h) => !h.done);
   const completed = habits.filter((h) => h.done);
 
   return (
@@ -258,26 +256,13 @@ function HabitSection({
       </div>
 
       <div className="mt-4 space-y-2">
-        {active.map(renderHabit)}
-        {active.length === 0 && (
+        {habits.map(renderHabit)}
+        {completed.length === habits.length && (
           <p className="rounded-2xl bg-white/60 py-4 text-center font-serif text-sm text-black/40">
             All done for now ✨
           </p>
         )}
       </div>
-
-      {completed.length > 0 && (
-        <div className="mt-2">
-          <button
-            type="button"
-            onClick={() => setShowDone((v) => !v)}
-            className="font-heading text-[11px] text-black/40 transition-colors hover:text-black/70"
-          >
-            {showDone ? "Hide done" : `Done today (${completed.length})`}
-          </button>
-          {showDone && <div className="mt-2 space-y-2">{completed.map(renderHabit)}</div>}
-        </div>
-      )}
     </section>
   );
 }

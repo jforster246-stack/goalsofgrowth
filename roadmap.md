@@ -85,3 +85,4 @@
 - [x] Pixel font style: no bold weights and all text 5% larger.
 - [x] Full habit tracker: rounded star boxes that fill when complete, with rotating colours per habit row.
 - [x] Full habit tracker: replace the time/category filter dropdown with selectable pill tags.
+- [x] Habits: ticking one off never changes its order — ticked habits stay in place on the Habits page and in the full tracker.

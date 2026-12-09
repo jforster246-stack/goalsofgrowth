@@ -14,7 +14,12 @@ import { MoonPhase } from "@/components/home-cards";
 import { Motif } from "@/components/motif-icons";
 import { Loading } from "@/components/loading";
 import { cn } from "@/lib/utils";
-import { groupHabits, habitGroupOptions, type HabitGrouping } from "@/lib/habit-groups";
+import {
+  groupHabits,
+  habitDisplayOrder,
+  habitGroupOptions,
+  type HabitGrouping,
+} from "@/lib/habit-groups";
 import { Button } from "@/components/ui/button";
 
 type GroupingProps = { grouping: HabitGrouping; filter: string };
@@ -305,7 +310,7 @@ function WindowView({
     queryFn: () => fetchRange({ data: { start, end } }),
   });
 
-  const sorted = data ? [...data.habits].sort((a, b) => b.days.length - a.days.length) : [];
+  const sorted = habitDisplayOrder(data?.habits ?? []);
   const groups = groupHabits(sorted, grouping, filter);
   const rowAccents = habitRowAccentMap(sorted);
 
@@ -429,7 +434,7 @@ function WeekView({
       : `${Number(start.slice(8, 10))} ${MONTH_ABBR[sm - 1]} – ${Number(end.slice(8, 10))} ${MONTH_ABBR[em - 1]}`;
 
   const todayIdx = dates.indexOf(today); // -1 when viewing another week
-  const sorted = data ? [...data.habits].sort((a, b) => b.days.length - a.days.length) : [];
+  const sorted = habitDisplayOrder(data?.habits ?? []);
   const groups = groupHabits(sorted, grouping, filter);
   const rowAccents = habitRowAccentMap(sorted);
 
