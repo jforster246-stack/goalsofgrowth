@@ -71,3 +71,4 @@
 - [x] Step dialog: name the goal the step belongs to and tag the pillar above it.
 - [x] Step dialog: clicking the dimmed area outside it closes it.
 - [x] Step dialog: put "Mark as done" and "Add this as a habit" side by side.
+- [x] Bucket list: ticking an item opens the Done section and brings the moved row into view.
