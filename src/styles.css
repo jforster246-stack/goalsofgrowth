@@ -514,6 +514,35 @@ html:root[data-theme="notes"] {
     font-family: var(--font-heading);
     color: var(--color-focus);
   }
+
+  /* Type hierarchy: sizes come from the --text-* tokens so each font style can scale them. */
+  h1 { font-size: var(--text-4xl); line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
+  h2 { font-size: var(--text-3xl); line-height: 1.15; font-weight: 600; letter-spacing: -0.015em; }
+  h3 { font-size: var(--text-2xl); line-height: 1.25; font-weight: 600; }
+  h4 { font-size: var(--text-xl); line-height: 1.3; font-weight: 600; }
+  h5 { font-size: var(--text-lg); line-height: 1.4; font-weight: 600; }
+  h6 {
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  p { font-size: var(--text-base); line-height: 1.6; }
+}
+
+/* Paragraph sizes: base, medium and large. */
+@utility text-p {
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+@utility text-p-md {
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}
+@utility text-p-lg {
+  font-size: var(--text-xl);
+  line-height: 1.55;
 }
 
 @keyframes rise {
