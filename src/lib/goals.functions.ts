@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { makeStepOwner } from "@/lib/step-owners";
 
 const ACCENTS = ["mint", "sea", "clay", "plum", "rose", "sky"] as const;
 
@@ -177,9 +178,14 @@ export const listGoals = createServerFn({ method: "GET" })
       .map((goal) => {
         const children = all.filter((c) => c.parent_id === goal.id);
         const childIds = new Set(children.map((c) => c.id));
+        // Each step carries the goal it sits on and the pillar above it, so the
+        // step dialog can name both.
+        const ownerOf = makeStepOwner(all, goal.title);
         return {
           ...goal,
-          steps: steps.filter((step) => step.goal_id === goal.id || childIds.has(step.goal_id)),
+          steps: steps
+            .filter((step) => step.goal_id === goal.id || childIds.has(step.goal_id))
+            .map((step) => ({ ...step, ...ownerOf(step.goal_id) })),
           yearGoals: children.map((child) => {
             const own = steps.filter((step) => step.goal_id === child.id);
             return {

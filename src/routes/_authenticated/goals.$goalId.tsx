@@ -397,6 +397,8 @@ function GoalDetailBody({
         <StepActionsModal
           title={activeStep.title}
           done={activeStep.done}
+          goalName={goal.title}
+          pillarName={goal.parent?.title ?? goal.title}
           onClose={() => setActiveStep(null)}
           onRename={(t) =>
             updateStepMutation.mutate({ id: activeStep.id, title: t })

@@ -344,7 +344,13 @@ function NextStepCard({
   portrait,
 }: {
   goal: { id: string; title: string; accent: string; steps: { id: string; title: string; done: boolean }[] };
-  step: { id: string; title: string };
+  step: {
+    id: string;
+    title: string;
+    goalId?: string;
+    goalTitle?: string;
+    pillarTitle?: string;
+  };
   onComplete: () => void;
   portrait?: boolean;
 }) {
@@ -395,6 +401,8 @@ function NextStepCard({
         <StepActionsModal
           title={step.title}
           done={false}
+          goalName={step.goalTitle ?? goal.title}
+          pillarName={step.pillarTitle ?? goal.title}
           onClose={() => setOpen(false)}
           onRename={(t) => renameMutation.mutate(t)}
           onToggle={() => {
@@ -407,7 +415,10 @@ function NextStepCard({
             setHabitPrefill(name);
           }}
           onGoToGoal={() =>
-            navigate({ to: "/goals/$goalId", params: { goalId: goal.id } })
+            navigate({
+              to: "/goals/$goalId",
+              params: { goalId: step.goalId ?? goal.id },
+            })
           }
         />
       )}

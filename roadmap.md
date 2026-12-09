@@ -68,3 +68,4 @@
 - [x] Ensure icons on coloured action buttons and accent tiles meet 3:1 contrast across every theme.
 - [x] Pillars: show the goals for the year as expandable containers in the grid view too, not just in list view.
 - [x] Clear type hierarchy for h1–h6 and base, medium and large paragraphs.
+- [x] Step dialog: name the goal the step belongs to and tag the pillar above it.

@@ -44,3 +44,4 @@
 
 - Pillar dropdowns use YearGoalContainers; listGoals supplies each child's ordered steps, and nextGoalSteps selects three unfinished steps without changing saved data. Why: expandable previews must agree with the full goal's remaining work.
 - Type hierarchy: h1–h6 and paragraph defaults live in the base layer of styles.css, sized from --text-* tokens, with text-p / text-p-md / text-p-lg utilities for base, medium and large paragraphs. Why: one consistent scale that every font style (including Modern scaling) follows.
+- Step ownership: the browser-safe step-owners helper names the goal a step sits on and the pillar above it, and listGoals annotates every step with it. Why: steps are pooled under a pillar, so anything showing a step can say where it came from.

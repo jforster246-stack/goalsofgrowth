@@ -5,10 +5,14 @@ import { ArrowRight, Check, Repeat, Trash2, X } from "lucide-react";
  * Tapping a step (on Home or the goal page) opens this: rename, complete,
  * turn it into a habit, or delete. When opened from Home, `onGoToGoal` is
  * passed so the primary action jumps to the goal instead of saving a rename.
+ * `goalName` and `pillarName` name where the step sits, so it never reads
+ * as a step floating on its own.
  */
 export function StepActionsModal({
   title,
   done,
+  goalName,
+  pillarName,
   onClose,
   onRename,
   onToggle,
@@ -18,6 +22,10 @@ export function StepActionsModal({
 }: {
   title: string;
   done: boolean;
+  /** The goal this step sits on. */
+  goalName?: string | undefined;
+  /** The pillar that goal belongs to, shown as a tag. */
+  pillarName?: string | undefined;
   onClose: () => void;
   onRename: (title: string) => void;
   onToggle: () => void;
@@ -42,6 +50,19 @@ export function StepActionsModal({
             <X className="size-5" />
           </button>
         </div>
+
+        {(goalName || pillarName) && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {goalName && (
+              <p className="font-heading text-sm leading-none text-black/60">{goalName}</p>
+            )}
+            {pillarName && pillarName !== goalName && (
+              <span className="rounded-full bg-black/5 px-2.5 py-1 font-heading text-[10px] tracking-[0.08em] text-black/70">
+                {pillarName}
+              </span>
+            )}
+          </div>
+        )}
 
         <input
           value={name}
