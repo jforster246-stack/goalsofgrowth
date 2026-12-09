@@ -20,7 +20,6 @@ import {
   habitGroupOptions,
   type HabitGrouping,
 } from "@/lib/habit-groups";
-import { Button } from "@/components/ui/button";
 
 type GroupingProps = { grouping: HabitGrouping; filter: string };
 
@@ -208,33 +207,32 @@ export function HabitMonthGrid() {
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-md bg-muted p-1" role="group" aria-label="Group habits by">
-          {([{ key: "time", label: "Time of day" }, { key: "category", label: "Category" }] as const).map((option) => (
-            <Button key={option.key} size="sm" variant={grouping === option.key ? "default" : "ghost"}
-              aria-pressed={grouping === option.key}
-              onClick={() => { setGrouping(option.key); setFilter("all"); }}>
-              {option.label}
-            </Button>
-          ))}
-        </div>
+      <div className="mt-3">
         <div
           className="flex flex-wrap gap-1.5"
           role="group"
-          aria-label={grouping === "time" ? "Filter by time of day" : "Filter by category"}
+          aria-label="Filter habits"
         >
           {[
-            { key: "all", label: grouping === "time" ? "All times of day" : "All categories" },
-            ...habitGroupOptions(grouping),
+            { key: "all", label: "All", grouping: "time" as const },
+            ...(["time", "category"] as const).flatMap((kind) =>
+              habitGroupOptions(kind).map((option) => ({
+                ...option,
+                label: option.key === "other"
+                  ? kind === "time" ? "Other times" : "Other categories"
+                  : option.label,
+                grouping: kind,
+              })),
+            ),
           ].map((option) => (
             <button
-              key={option.key}
+              key={`${option.grouping}-${option.key}`}
               type="button"
-              aria-pressed={filter === option.key}
-              onClick={() => setFilter(option.key)}
+              aria-pressed={filter === option.key && grouping === option.grouping}
+              onClick={() => { setGrouping(option.grouping); setFilter(option.key); }}
               className={cn(
                 "rounded-full border px-3 py-1.5 font-heading text-xs transition-colors",
-                filter === option.key
+                filter === option.key && grouping === option.grouping
                   ? "border-primary bg-primary text-primary-foreground shadow-sm"
                   : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
               )}

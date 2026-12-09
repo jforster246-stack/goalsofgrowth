@@ -32,6 +32,7 @@
 - Planner: feature removed; /planner redirects to /overview and planner_weeks/planner_items/planner_reset_drafts tables are kept untouched. Why: user retired it but old bookmarks and data should survive.
 
 - Full habit tracker grouping and filtering share the browser-safe habit-groups helper across date views; categories use the saved habit area, so changing views never changes habit data.
+- Tracker filter pills combine time and category options in one group; each selection supplies its grouping and key to both date views, avoiding a separate mode switch.
 
 - Bucket list items open shared detail options from list rows, random picks, Home and search; only explicit completion controls tick them off. The shared editor keeps Save/Cancel and failed drafts intact so behaviour stays consistent everywhere.
 
