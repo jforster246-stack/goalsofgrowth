@@ -76,7 +76,7 @@ export function StepActionsModal({
           onChange={(e) => setName(e.target.value)}
           maxLength={240}
           aria-label="Step title"
-          className="mt-5 w-full rounded-2xl bg-black/5 px-4 py-3 font-serif text-sm focus:outline-none focus:ring-1 focus:ring-olive/40"
+          className="mt-5 w-full rounded-2xl bg-black/5 px-4 py-3 font-display text-base leading-tight focus:outline-none focus:ring-1 focus:ring-olive/40"
         />
 
         <div className="mt-4 space-y-2">
