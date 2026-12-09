@@ -6,6 +6,7 @@ import { GripVertical, LayoutGrid, List, Plus, Timer } from "lucide-react";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { GoalCard, GoalCardCompact } from "@/components/home-cards";
 import { PillarRow } from "@/components/pillar-row";
+import { RandomStepPicker } from "@/components/random-step-picker";
 import { GoalCompletePrompt, completeGoal, type CompletedGoal } from "@/components/goal-complete-prompt";
 import {
   DIAMOND_PATH,
@@ -135,6 +136,7 @@ function GoalsListPage() {
       ) : (
         <div className="mt-4 space-y-4 pb-4">
           <GoalTally />
+          <RandomStepPicker goals={goals} />
           {/* The view toggle sits right above the cards it controls, so tapping
               it visibly changes the adjacent section. */}
           <div className="flex items-center justify-between gap-3 pt-2">

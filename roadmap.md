@@ -80,3 +80,4 @@
 - [x] Moongrove: completed goals open read-only with an edit icon for the stamp look.
 - [x] Keep gradients for the Wild berries theme as well as Moonlight; every other theme stays flat.
 - [x] Pillars: next step shown in its own container with the tick on the right; the "Focus on this" button removed from pillar rows and cards.
+- [x] Add a random-step picker on Yearly Pillars and verify selection and details on desktop and phone.
