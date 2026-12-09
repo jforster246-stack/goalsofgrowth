@@ -407,8 +407,8 @@ function Row({
         <button
           type="button"
           onClick={onMakeGoal}
-          aria-label="Make it a dream"
-          title="Make it a dream"
+          aria-label="Make it a pillar"
+          title="Make it a pillar"
           className="grid size-8 place-items-center rounded-lg text-olive transition-colors hover:bg-black/5"
         >
           <Target className="size-4" strokeWidth={2} />

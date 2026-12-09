@@ -43,7 +43,7 @@ function Sheet({
 /** The goal wizard, in a popup instead of its own page. */
 export function GoalFormModal({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet title="New dream" onClose={onClose} wide>
+    <Sheet title="New pillar" onClose={onClose} wide>
       <NewGoalForm onCreated={onClose} />
     </Sheet>
   );

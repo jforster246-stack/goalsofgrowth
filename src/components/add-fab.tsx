@@ -46,10 +46,10 @@ export function AddMenu({ floating = false }: { floating?: boolean }) {
 
   const hobbyList = ((hobbies ?? []) as AwaHobby[]).filter((h) => !h.archived_at);
 
-  // Follows the left menu order: habit, dream, bucket list, routine, brain dump, hobby, win.
+  // Follows the left menu order: habit, pillar, bucket list, routine, brain dump, hobby, win.
   const items: { label: string; Icon: typeof Plus; onClick: () => void }[] = [
     { label: "Habit", Icon: Repeat, onClick: () => setCreating("habit") },
-    { label: "Dream", Icon: Target, onClick: () => setCreating("goal") },
+    { label: "Pillar", Icon: Target, onClick: () => setCreating("goal") },
     { label: "Bucket list", Icon: Mountain, onClick: () => setCreating("bucketlist") },
     { label: "Routine", Icon: ListChecks, onClick: () => setCreating("routine") },
     { label: "Brain dump", Icon: Brain, onClick: () => setCreating("braindump") },

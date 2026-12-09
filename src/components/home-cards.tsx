@@ -218,7 +218,7 @@ export function GoalCard({
     ? "Every step is done - nice work."
     : hasSteps
       ? (progress.nextStep?.title ?? "Every step is done - nice work.")
-      : "Break down this dream into manageable tasks";
+      : "Break down this pillar into manageable tasks";
 
   return (
     <div className="relative w-full">

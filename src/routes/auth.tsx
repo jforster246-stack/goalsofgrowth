@@ -12,12 +12,12 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Sign in to Moongrove to keep your dreams and steps private to your account.",
+          "Sign in to Moongrove to keep your pillars and steps private to your account.",
       },
       { property: "og:title", content: "Sign in - Moongrove" },
       {
         property: "og:description",
-        content: "Sign in to Moongrove to keep your dreams private.",
+        content: "Sign in to Moongrove to keep your pillars private.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

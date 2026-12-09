@@ -47,3 +47,5 @@
 - [x] Show Moongrove months as a grid of recent-win style cards; verify desktop and phone.
 - [x] Keep selected menu items and highlighted text legible in every colour theme.
 - [x] Turn the 8 Self-Possession 2027 pillars into big dreams with 8 clickable goals each; remove old dreams and the Next steps section.
+
+- [x] Rename "Big Dreams" to "Yearly Pillars" everywhere (menu, page titles, new-pillar form, dialogs, landing/auth copy).

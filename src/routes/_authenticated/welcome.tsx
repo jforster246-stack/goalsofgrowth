@@ -37,8 +37,8 @@ const SLIDES: Slide[] = [
   {
     hero: Target,
     accent: "bg-olive",
-    title: "Set dreams, step by step",
-    body: "Add a dream, break it into next steps, and tick them off as you go. Start a focus timer on any step when you want to knuckle down.",
+    title: "Set pillars, step by step",
+    body: "Add a pillar, break it into next steps, and tick them off as you go. Start a focus timer on any step when you want to knuckle down.",
   },
   {
     hero: Repeat,
@@ -56,7 +56,7 @@ const SLIDES: Slide[] = [
     hero: Plus,
     accent: "bg-olive",
     title: "Everything starts with +",
-    body: "Tap the + button any time to add a dream, habit, routine, focus session or win. That's it - let's grow.",
+    body: "Tap the + button any time to add a pillar, habit, routine, focus session or win. That's it - let's grow.",
   },
 ];
 

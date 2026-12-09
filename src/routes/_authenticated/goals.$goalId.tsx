@@ -33,13 +33,13 @@ type Step = HomeGoal["steps"][number];
 export const Route = createFileRoute("/_authenticated/goals/$goalId")({
   head: () => ({
     meta: [
-      { title: "Dream - Moongrove" },
+      { title: "Goal - Moongrove" },
       {
         name: "description",
         content:
-          "Your dream in detail: why it matters, what it looks like when it's done, and every small step.",
+          "Your goal in detail: why it matters, what it looks like when it's done, and every small step.",
       },
-      { property: "og:title", content: "Dream - Moongrove" },
+      { property: "og:title", content: "Goal - Moongrove" },
       {
         property: "og:description",
         content: "Why it matters, how it will feel, and every small step.",
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/_authenticated/goals/$goalId")({
   ),
   notFoundComponent: () => (
     <div className="flex min-h-dvh items-center justify-center bg-background px-5">
-      <p className="text-base text-muted-foreground">Dream not found.</p>
+      <p className="text-base text-muted-foreground">Goal not found.</p>
     </div>
   ),
   component: GoalDetailPage,
@@ -251,7 +251,7 @@ function GoalDetailBody({
       )}
 
       {!goal.parent_id ? (
-        <YearGoals dreamId={goal.id} goals={goal.children ?? []} accent={accent} />
+        <YearGoals pillarId={goal.id} goals={goal.children ?? []} accent={accent} />
       ) : (
       <section>
         <p className="font-heading text-sm text-olive">Next steps:</p>
@@ -388,7 +388,7 @@ function GoalDetailBody({
         onClick={() => deleteGoalMutation.mutate()}
         className="w-full py-2 font-heading text-sm text-black/40 transition-colors hover:text-black/70"
       >
-        {goal.parent_id ? "Delete this goal" : "Delete this dream"}
+        {goal.parent_id ? "Delete this goal" : "Delete this pillar"}
       </button>
 
       <GoalCompletePrompt goal={promptGoal} onClose={() => setPromptGoal(null)} />
@@ -424,22 +424,22 @@ function GoalDetailBody({
   );
 }
 
-/** A big dream's goals for the year; each opens its own page of steps. */
+/** A yearly pillar's goals for the year; each opens its own page of steps. */
 function YearGoals({
-  dreamId,
+  pillarId,
   goals,
   accent,
 }: {
-  dreamId: string;
+  pillarId: string;
   goals: { id: string; title: string; steps: { id: string; done: boolean }[] }[];
   accent: { deep: string; surface: string };
 }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState("");
   const add = useMutation({
-    mutationFn: (title: string) => createGoal({ data: { title, parentId: dreamId } }),
+    mutationFn: (title: string) => createGoal({ data: { title, parentId: pillarId } }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["goal", dreamId] });
+      queryClient.invalidateQueries({ queryKey: ["goal", pillarId] });
       queryClient.invalidateQueries({ queryKey: ["goals"] });
     },
   });

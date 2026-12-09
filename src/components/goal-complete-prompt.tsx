@@ -65,7 +65,7 @@ export function GoalCompletePrompt({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Dream completion prompt"
+        aria-label="Goal completion prompt"
         className="w-full max-w-sm rounded-3xl bg-background p-6 text-center shadow-xl [animation:rise_0.25s_both]"
       >
         <p className="font-heading text-xs tracking-wide text-olive/60">
@@ -75,7 +75,7 @@ export function GoalCompletePrompt({
           You completed “{goal.title}”
         </h2>
         <p className="mt-3 font-serif text-sm text-black/60">
-          That was the last step. Is this dream done?
+          That was the last step. Is this goal done?
         </p>
 
         <div className="mt-6 flex flex-col gap-2">

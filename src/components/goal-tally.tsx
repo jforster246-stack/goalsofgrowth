@@ -33,7 +33,7 @@ export function GoalTally({ className }: { className?: string }) {
       )}
     >
       You ticked off{" "}
-      <span className="font-heading text-olive">{doneYesterday}</span> dream{" "}
+      <span className="font-heading text-olive">{doneYesterday}</span> pillar{" "}
       {plural(doneYesterday)} yesterday. You're up to{" "}
       <span className="font-heading text-olive">{doneToday}</span> today.{" "}
       {doneToday > doneYesterday

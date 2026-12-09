@@ -133,7 +133,7 @@ function GoalInfoModal({
   const doneCount = steps.filter((s) => s.done).length;
 
   return (
-    <ModalShell title="Completed dream" onClose={onClose}>
+    <ModalShell title="Completed goal" onClose={onClose}>
       <div className="mt-2 flex flex-col items-center gap-3 text-center">
         <Stamp icon={icon} accent={accent} className="size-24" />
         <p className="font-display text-2xl leading-tight text-foreground">

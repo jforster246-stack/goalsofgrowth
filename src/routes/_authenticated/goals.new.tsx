@@ -16,10 +16,10 @@ export const Route = createFileRoute("/_authenticated/goals/new")({
   },
   head: () => ({
     meta: [
-      { title: "New dream — Moongrove" },
-      { name: "description", content: "Create a new dream and break it into small steps." },
-      { property: "og:title", content: "New dream — Moongrove" },
-      { property: "og:description", content: "Create a new dream and break it into small steps." },
+      { title: "New pillar — Moongrove" },
+      { name: "description", content: "Create a new pillar and break it into small steps." },
+      { property: "og:title", content: "New pillar — Moongrove" },
+      { property: "og:description", content: "Create a new pillar and break it into small steps." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/goals/new")({
 });
 
 const STEPS = [
-  { key: "title", label: "Name your dream" },
+  { key: "title", label: "Name your pillar" },
   { key: "steps", label: "Next steps" },
   { key: "why", label: "Why you're doing this" },
   { key: "vision", label: "When it's done" },
@@ -37,7 +37,7 @@ const STEPS = [
 function NewGoalPage() {
   const { title } = Route.useSearch();
   return (
-    <AppShell title="New dream" backTo="/goals">
+    <AppShell title="New pillar" backTo="/goals">
       <NewGoalForm initialTitle={title} />
     </AppShell>
   );
@@ -134,7 +134,7 @@ export function NewGoalForm({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && next()}
-                placeholder="Name your dream"
+                placeholder="Name your pillar"
                 maxLength={140}
                 className="mt-5 w-full rounded-2xl bg-black/5 px-4 py-3 font-serif text-base placeholder:text-black/40 focus:outline-none focus:ring-1 focus:ring-olive/40"
               />
@@ -290,7 +290,7 @@ export function NewGoalForm({
             {isLast
               ? createMutation.isPending
                 ? "Creating…"
-                : "Create dream"
+                : "Create pillar"
               : "Continue"}
           </button>
         </div>

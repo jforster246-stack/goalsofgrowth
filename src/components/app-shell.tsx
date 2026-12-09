@@ -304,7 +304,7 @@ function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
 
         <SideSection title="Check in daily">
           <SideLink to="/habits" icon={Repeat} label="Habits" />
-          <SideLink to="/goals" icon={Target} label="Big Dreams" />
+          <SideLink to="/goals" icon={Target} label="Yearly Pillars" />
           <SideLink to="/intentions" icon={Sparkles} label="Intentions" />
           <MorningPagesLink />
         </SideSection>
@@ -372,7 +372,7 @@ const BOTTOM_PRIMARY: NavItem[] = [
   { to: "/overview", icon: House, label: "Home" },
   { to: "/gallery", icon: Sparkle, label: "My Moongrove", className: "max-md:hidden" },
   { to: "/habits", icon: Repeat, label: "Habits" },
-  { to: "/goals", icon: Target, label: "Big Dreams" },
+  { to: "/goals", icon: Target, label: "Yearly Pillars" },
 ];
 const BOTTOM_MORE: NavItem[] = [
   { to: "/intentions", icon: Sparkles, label: "Intentions" },
@@ -649,7 +649,7 @@ function ProfileSheet({
               </span>
               <span className="block font-serif text-xs text-muted-foreground">
                 {focusTimer
-                  ? "Timer buttons show on dreams, steps and habits"
+                  ? "Timer buttons show on pillars, steps and habits"
                   : "Timer buttons are hidden across the app"}
               </span>
             </span>

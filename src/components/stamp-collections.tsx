@@ -72,7 +72,7 @@ export function StampCollections({
       <section>
         <div className="flex items-center gap-1.5">
           <p className="font-heading text-sm text-olive">
-            Completed dreams
+            Completed goals
           </p>
           <span className="ml-1 font-mono text-xs text-olive/50">
             {stampList.length}
@@ -247,7 +247,7 @@ function StampSnapshotModal({
       >
         <div className="flex items-start justify-between">
           <p className="font-heading text-sm text-olive">
-            Completed dream
+            Completed goal
           </p>
           <button
             type="button"

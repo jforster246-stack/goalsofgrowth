@@ -168,8 +168,8 @@ export const listGoals = createServerFn({ method: "GET" })
 
     const steps = stepsResult.data ?? [];
     const all = goalsResult.data ?? [];
-    // Only big dreams are listed; each carries its own steps plus the steps of
-    // its goals for the year, so progress and "next step" span the whole dream.
+    // Only yearly pillars are listed; each carries its own steps plus the steps
+    // of its goals for the year, so progress and "next step" span the whole pillar.
     return all
       .filter((goal) => !goal.parent_id)
       .map((goal) => {
