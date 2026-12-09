@@ -61,3 +61,4 @@
 - [x] Bucket list: remove the large in-page title, keeping the single header at the top.
 
 - [x] Bucket list: show the pinned item at the top of the page, whether or not it is ticked off.
+- [x] Pillars: put the Open button beside the dropdown arrow when a pillar is open, and remove it from the bottom of the panel.
