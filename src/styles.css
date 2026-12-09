@@ -66,13 +66,18 @@
 :root {
   --radius: 0.625rem;
   --background: #fbfbfe; /* fresh near-white — the refreshed canvas */
-  /* Gradient palette (the celestial surfaces); themes override these. */
+  /* Flat surfaces by default; only Moonlight opts into gradients. */
   --mg-canvas: var(--background);
+  --mg-hero: var(--mg-1);
+  --mg-chip: var(--mg-2);
+  --mg-cta: var(--mg-1);
+  --mg-panel: color-mix(in srgb, var(--mg-1) 55%, white);
+  --bottom-nav-surface: var(--background);
   /* Card surfaces + nav highlight — derived from the theme's accents.
      Moonlight overrides these with its pink/blue/yellow palette. */
-  --s-goal: linear-gradient(180deg, color-mix(in srgb, var(--color-rose) 12%, white), color-mix(in srgb, var(--color-rose) 26%, white));
-  --s-win: linear-gradient(160deg, color-mix(in srgb, var(--color-sky) 10%, white), color-mix(in srgb, var(--color-sky) 26%, white));
-  --s-btn: linear-gradient(90deg, color-mix(in srgb, var(--color-rose) 30%, white), color-mix(in srgb, var(--color-rose) 50%, white));
+  --s-goal: color-mix(in srgb, var(--color-rose) 19%, white);
+  --s-win: color-mix(in srgb, var(--color-sky) 18%, white);
+  --s-btn: color-mix(in srgb, var(--color-rose) 40%, white);
   --s-tile: color-mix(in srgb, var(--color-rose) 18%, white);
   --nav-active-bg: var(--color-olive);
   --nav-active-fg: #ffffff;
@@ -160,6 +165,11 @@
 :root[data-theme="moonlight"] {
   --background: #fbfbfe;
   --mg-canvas: radial-gradient(135% 125% at 30% 12%, #fff1fc 0%, #f9f3e0 50%, #f8b3e8 77%, #ecd4f1 100%);
+  --mg-hero: linear-gradient(140deg, var(--mg-1) 0%, var(--mg-2) 46%, var(--mg-3) 100%);
+  --mg-chip: linear-gradient(140deg, var(--mg-1), var(--mg-2) 60%, var(--mg-3));
+  --mg-cta: linear-gradient(90deg, var(--mg-1), var(--mg-2) 55%, var(--mg-3));
+  --mg-panel: linear-gradient(165deg, color-mix(in srgb, var(--mg-1) 55%, white) 0%, color-mix(in srgb, var(--mg-2) 50%, white) 50%, color-mix(in srgb, var(--mg-3) 55%, white) 100%);
+  --bottom-nav-surface: linear-gradient(to top, var(--background), color-mix(in srgb, var(--background) 95%, transparent), transparent);
   --s-goal: linear-gradient(180deg, #fff1fc 0%, #fcdff5 100%);
   --s-win: linear-gradient(160deg, #eafbff 0%, #daf3f8 100%);
   --s-btn: linear-gradient(90deg, #fbd1f1 0%, #f8b3e8 100%);
@@ -323,9 +333,9 @@ html:root[data-theme="cobalt"] {
   --color-star: #c7cbd2;
 
   /* White/grey card surfaces, cobalt action button + nav highlight. */
-  --s-goal: linear-gradient(180deg, #ffffff 0%, #eef1f4 100%);
-  --s-win: linear-gradient(160deg, #ffffff 0%, #e9edf2 100%);
-  --s-btn: linear-gradient(90deg, #2740e4 0%, #1b31c4 100%);
+  --s-goal: #f6f8fa;
+  --s-win: #f4f6f9;
+  --s-btn: #1f36d6;
   --s-tile: #e7eaef;
   --nav-active-bg: #1f36d6;
   --nav-active-fg: #ffffff;
@@ -357,9 +367,9 @@ html:root[data-theme="notes"] {
   --color-sky-deep: #636366;
   --color-star: #f5c400;
 
-  --s-goal: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
-  --s-win: linear-gradient(160deg, #ffffff 0%, #fafafa 100%);
-  --s-btn: linear-gradient(90deg, #ffd60a 0%, #f5c400 100%);
+  --s-goal: #ffffff;
+  --s-win: #fafafa;
+  --s-btn: #ffd60a;
   --s-tile: #fff4c2;
   --nav-active-bg: #ffd60a;
   --nav-active-fg: #1c1c1e;
@@ -371,6 +381,11 @@ html:root[data-theme="notes"] {
 
 /* Constellation cards: sky + stars derived from whichever theme is active. */
 :root {
+  --constellation-sky: color-mix(in oklab, var(--color-olive) 55%, black);
+  --constellation-ink: color-mix(in oklab, var(--color-star) 70%, white);
+  --constellation-glow: color-mix(in oklab, var(--color-star) 55%, transparent);
+}
+:root[data-theme="moonlight"] {
   --constellation-sky: radial-gradient(
     130% 130% at 30% 15%,
     color-mix(in oklab, var(--color-plum-deep) 80%, var(--color-olive)) 0%,
@@ -637,29 +652,14 @@ html:root[data-theme="notes"] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Moongrove refresh — clean white with soft celestial gradients.      */
-/* Reusable surfaces: a faint page aura, gradient hero, chip and CTA.   */
+/* Shared surfaces are flat except in Moonlight. */
 /* ------------------------------------------------------------------ */
-.mg-aura {
-  background: var(--mg-canvas);
-}
-.mg-hero {
-  background: linear-gradient(140deg, var(--mg-1) 0%, var(--mg-2) 46%, var(--mg-3) 100%);
-}
-.mg-chip {
-  background: linear-gradient(140deg, var(--mg-1), var(--mg-2) 60%, var(--mg-3));
-}
-.mg-cta {
-  background: linear-gradient(90deg, var(--mg-1), var(--mg-2) 55%, var(--mg-3));
-}
-.mg-panel {
-  background: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--mg-1) 55%, white) 0%,
-    color-mix(in srgb, var(--mg-2) 50%, white) 50%,
-    color-mix(in srgb, var(--mg-3) 55%, white) 100%
-  );
-}
+.mg-aura { background: var(--mg-canvas); }
+.mg-hero { background: var(--mg-hero); }
+.mg-chip { background: var(--mg-chip); }
+.mg-cta { background: var(--mg-cta); }
+.mg-panel { background: var(--mg-panel); }
+.bottom-nav-surface { background: var(--bottom-nav-surface); }
 
 /* Homepage card surfaces — theme-driven (Moonlight = pink/blue; others derive
    from their own accent palette). */

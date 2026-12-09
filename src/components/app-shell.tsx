@@ -392,7 +392,7 @@ function BottomNav({ onOpenSettings }: { onOpenSettings: () => void }) {
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-background via-background/95 to-transparent px-3 pb-4 pt-8 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-10 bottom-nav-surface px-3 pb-4 pt-8 lg:hidden">
         <nav className="mx-auto flex max-w-md items-stretch rounded-2xl bg-card px-1 shadow-lg ring-1 ring-border">
           {BOTTOM_PRIMARY.map(({ to, icon: Icon, label, className }) => (
             <Link
