@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Check, Plus } from "lucide-react";
+import { Check, Pencil, Plus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { CARD_LIFT } from "@/components/home-cards";
 import { Button } from "@/components/ui/button";
@@ -136,13 +136,29 @@ function GoalInfoModal({
 }) {
   const [icon, setIcon] = useState<string | null>(stamp.icon);
   const [accent, setAccent] = useState<string>(stamp.accent);
+  const [editing, setEditing] = useState(false);
   const dirty = icon !== stamp.icon || accent !== stamp.accent;
 
   const steps = goal?.steps ?? [];
   const doneCount = steps.filter((s) => s.done).length;
 
   return (
-    <ModalShell title="Completed goal" onClose={onClose}>
+    <ModalShell
+      title={editing ? "Edit completed goal" : "Completed goal"}
+      onClose={onClose}
+      headerAction={
+        editing ? undefined : (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            aria-label="Edit completed goal"
+            className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground"
+          >
+            <Pencil className="size-[18px]" strokeWidth={2} />
+          </button>
+        )
+      }
+    >
       <div className="mt-2 flex flex-col items-center gap-3 text-center">
         <Stamp icon={icon} accent={accent} className="size-24" />
         <p className="font-display text-2xl leading-tight text-foreground">
@@ -154,7 +170,7 @@ function GoalInfoModal({
       </div>
 
       {/* Recolour / re-icon */}
-      <div className="mt-5">
+      {editing && <div className="mt-5">
         <StampStyleEditor
           icon={icon}
           accent={accent}
@@ -169,7 +185,7 @@ function GoalInfoModal({
         >
           {saving ? "Saving…" : "Save look"}
         </Button>
-      </div>
+      </div>}
 
       {goal?.why?.trim() && (
         <section className="mt-5">
