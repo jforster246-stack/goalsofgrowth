@@ -37,7 +37,14 @@ export function StepActionsModal({
   const trimmed = name.trim();
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center">
+    <div
+      className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center"
+      onMouseDown={(e) => {
+        // Clicking the dimmed area around the card closes it; clicking inside
+        // the card, or dragging text out of it, does not.
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="w-full max-w-md rounded-t-3xl bg-background p-6 shadow-xl [animation:rise_0.25s_both] sm:rounded-3xl">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl leading-none text-black">Step</h2>
