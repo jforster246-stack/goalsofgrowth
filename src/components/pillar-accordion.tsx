@@ -1,6 +1,6 @@
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { accentOf, goalProgress } from "@/components/goal-ui";
 import {
   GoalCardActions,
@@ -13,8 +13,9 @@ import { YearGoalContainers } from "@/components/year-goal-containers";
 
 /**
  * A yearly pillar as an accordion row. The header keeps the pillar's moon and
- * progress; opening it drops down that pillar's goals for the year, plus the
- * next step and the card's own controls so nothing is lost from the card.
+ * progress, and an Open button appears beside the arrow while the row is open;
+ * opening it drops down that pillar's goals for the year, plus the next step
+ * and the card's own controls so nothing is lost from the card.
  */
 export function PillarAccordion({
   goal,
@@ -42,6 +43,8 @@ export function PillarAccordion({
   const hasSteps = goal.steps.length > 0;
   const complete = progress.complete;
   const goals = goal.yearGoals ?? [];
+  const [openValue, setOpenValue] = useState(goal.id);
+  const isOpen = openValue === goal.id;
 
   const stepText = complete
     ? "Every step is done - nice work."
@@ -52,15 +55,20 @@ export function PillarAccordion({
   return (
     <div className="relative">
       {dragHandle}
-      <AccordionPrimitive.Root type="single" collapsible defaultValue={goal.id}>
+      <AccordionPrimitive.Root
+        type="single"
+        collapsible
+        value={openValue}
+        onValueChange={setOpenValue}
+      >
         <AccordionPrimitive.Item
           value={goal.id}
           className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5"
         >
-          <AccordionPrimitive.Header>
+          <AccordionPrimitive.Header className="flex items-center gap-1 pr-2">
             <AccordionPrimitive.Trigger
               className={cn(
-                "group/pillar flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-black/[0.02]",
+                "flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-black/[0.02]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25",
                 dragHandle && "pl-11",
               )}
@@ -80,8 +88,24 @@ export function PillarAccordion({
                   {goals.length > 0 ? ` · ${goals.length} goals` : ""}
                 </span>
               </span>
+            </AccordionPrimitive.Trigger>
+
+            {isOpen && onOpen && (
+              <button
+                type="button"
+                onClick={onOpen}
+                className="shrink-0 rounded-full px-2.5 py-1 font-heading text-[10px] tracking-[0.12em] text-olive transition-colors hover:bg-black/5"
+              >
+                Open
+              </button>
+            )}
+
+            <AccordionPrimitive.Trigger
+              aria-label="Show or hide this pillar's goals"
+              className="group/chev grid size-8 shrink-0 place-items-center rounded-full transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25"
+            >
               <ChevronDown
-                className="size-4 shrink-0 text-black/35 transition-transform duration-200 group-data-[state=open]/pillar:rotate-180"
+                className="size-4 text-black/35 transition-transform duration-200 group-data-[state=open]/chev:rotate-180"
                 aria-hidden
               />
             </AccordionPrimitive.Trigger>
@@ -129,16 +153,6 @@ export function PillarAccordion({
                   )}
                 </div>
               </div>
-
-              {onOpen && (
-                <button
-                  type="button"
-                  onClick={onOpen}
-                  className="mt-3 w-full text-right font-heading text-[10px] tracking-[0.12em] text-olive transition-opacity hover:opacity-60"
-                >
-                  Open pillar
-                </button>
-              )}
             </div>
           </AccordionPrimitive.Content>
         </AccordionPrimitive.Item>
