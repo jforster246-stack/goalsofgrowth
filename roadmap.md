@@ -65,3 +65,4 @@
 - [x] Pillars: make the grid layout three across.
 - [x] Remove the "reflection and reminders" text from goal rows, goal panels and goal pages.
 - [x] Reduce Modern font style text by 20% without changing other fonts; verify text sizes and page layout.
+- [x] Ensure icons on coloured action buttons and accent tiles meet 3:1 contrast across every theme.

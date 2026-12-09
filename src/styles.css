@@ -647,6 +647,168 @@ html:root[data-theme="notes"] {
   background: var(--s-tile);
 }
 
+/* Contrasting icon ink for full-strength coloured surfaces (minimum 3:1). */
+:root[data-theme="moonlight"] {
+  --on-sage: #000000;
+  --on-gold: #000000;
+  --on-clay: #ffffff;
+  --on-plum: #ffffff;
+  --on-rose: #000000;
+  --on-sky: #000000;
+  --on-olive: #ffffff;
+  --on-gold-deep: #ffffff;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #ffffff;
+  --on-sky-deep: #ffffff;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #000000;
+  --on-tile-pink: #000000;
+}
+:root[data-theme="natural"] {
+  --on-sage: #000000;
+  --on-gold: #000000;
+  --on-clay: #ffffff;
+  --on-plum: #ffffff;
+  --on-rose: #000000;
+  --on-sky: #000000;
+  --on-olive: #ffffff;
+  --on-gold-deep: #ffffff;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #ffffff;
+  --on-sky-deep: #ffffff;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #000000;
+  --on-tile-pink: #000000;
+}
+:root[data-theme="ice-cream"] {
+  --on-sage: #000000;
+  --on-gold: #000000;
+  --on-clay: #000000;
+  --on-plum: #000000;
+  --on-rose: #000000;
+  --on-sky: #000000;
+  --on-olive: #ffffff;
+  --on-gold-deep: #ffffff;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #ffffff;
+  --on-sky-deep: #000000;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #000000;
+  --on-tile-pink: #000000;
+}
+:root[data-theme="dark-magic"] {
+  --on-sage: #ffffff;
+  --on-gold: #ffffff;
+  --on-clay: #ffffff;
+  --on-plum: #ffffff;
+  --on-rose: #ffffff;
+  --on-sky: #ffffff;
+  --on-olive: #ffffff;
+  --on-gold-deep: #ffffff;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #ffffff;
+  --on-sky-deep: #ffffff;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #000000;
+  --on-tile-pink: #000000;
+}
+:root[data-theme="wild-berries"] {
+  --on-sage: #000000;
+  --on-gold: #000000;
+  --on-clay: #ffffff;
+  --on-plum: #ffffff;
+  --on-rose: #000000;
+  --on-sky: #ffffff;
+  --on-olive: #ffffff;
+  --on-gold-deep: #ffffff;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #ffffff;
+  --on-sky-deep: #ffffff;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #000000;
+  --on-tile-pink: #000000;
+}
+:root[data-theme="mono"] {
+  --on-sage: #ffffff;
+  --on-gold: #ffffff;
+  --on-clay: #ffffff;
+  --on-plum: #ffffff;
+  --on-rose: #000000;
+  --on-sky: #000000;
+  --on-olive: #ffffff;
+  --on-gold-deep: #ffffff;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #ffffff;
+  --on-sky-deep: #ffffff;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #000000;
+  --on-tile-pink: #000000;
+}
+:root[data-theme="cobalt"] {
+  --on-sage: #ffffff;
+  --on-gold: #000000;
+  --on-clay: #ffffff;
+  --on-plum: #ffffff;
+  --on-rose: #ffffff;
+  --on-sky: #000000;
+  --on-olive: #ffffff;
+  --on-gold-deep: #ffffff;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #ffffff;
+  --on-sky-deep: #ffffff;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #ffffff;
+  --on-tile-pink: #000000;
+}
+:root[data-theme="notes"] {
+  --on-sage: #000000;
+  --on-gold: #000000;
+  --on-clay: #ffffff;
+  --on-plum: #000000;
+  --on-rose: #000000;
+  --on-sky: #000000;
+  --on-olive: #ffffff;
+  --on-gold-deep: #000000;
+  --on-clay-deep: #ffffff;
+  --on-plum-deep: #ffffff;
+  --on-rose-deep: #000000;
+  --on-sky-deep: #ffffff;
+  --on-focus: #ffffff;
+  --on-primary: #ffffff;
+  --on-btn-pink: #000000;
+  --on-tile-pink: #000000;
+}
+.bg-sage svg { color: var(--on-sage); }
+.bg-gold svg { color: var(--on-gold); }
+.bg-clay svg { color: var(--on-clay); }
+.bg-plum svg { color: var(--on-plum); }
+.bg-rose svg { color: var(--on-rose); }
+.bg-sky svg { color: var(--on-sky); }
+.bg-olive svg { color: var(--on-olive); }
+.bg-gold-deep svg { color: var(--on-gold-deep); }
+.bg-clay-deep svg { color: var(--on-clay-deep); }
+.bg-plum-deep svg { color: var(--on-plum-deep); }
+.bg-rose-deep svg { color: var(--on-rose-deep); }
+.bg-sky-deep svg { color: var(--on-sky-deep); }
+.bg-focus svg { color: var(--on-focus); }
+.bg-primary svg { color: var(--on-primary); }
+.btn-pink, .btn-pink svg { color: var(--on-btn-pink); }
+.tile-pink svg { color: var(--on-tile-pink); }
+
 /* Highlighted text uses the theme's primary colour with white text so it stays legible in every colourway. */
 ::selection {
   background-color: var(--color-olive);

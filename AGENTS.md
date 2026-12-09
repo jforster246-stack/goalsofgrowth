@@ -17,6 +17,8 @@
 
 - Modern text sizing is scoped to `data-font="modern"` through text tokens and fixed-size text overrides, never the root rem size. Why: typography can shrink without shrinking spacing or touch controls.
 
+- Full-strength accent backgrounds and pink gradient actions use theme-specific `--on-*` icon ink in styles.css. Why: dark icon ink cannot be reused on dark palettes; check gradient endpoints and every theme at 3:1 or better.
+
 - Routine editor text fields auto-size to their content and container width, with fixed grid tracks for actions; this keeps long steps readable and touch controls stable across screen sizes.
 
 - Keep the retired Observatory URL as a redirect to the wins page so old bookmarks remain usable; retain historical collectible data without loading it in the active UI.
