@@ -20,11 +20,27 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 type GroupingProps = { grouping: HabitGrouping; filter: string };
 
-const TIME_TEXT: Record<string, string> = {
-  morning: "text-gold-deep",
-  afternoon: "text-clay-deep",
-  evening: "text-olive",
-};
+const HABIT_ROW_ACCENTS = [
+  { idle: "border-sage/25 text-sage", done: "border-sage bg-sage" },
+  { idle: "border-sky/25 text-sky", done: "border-sky bg-sky" },
+  { idle: "border-gold/25 text-gold", done: "border-gold bg-gold" },
+  { idle: "border-rose/25 text-rose", done: "border-rose bg-rose" },
+  { idle: "border-plum/25 text-plum", done: "border-plum bg-plum" },
+  { idle: "border-clay/25 text-clay", done: "border-clay bg-clay" },
+  { idle: "border-olive/25 text-olive", done: "border-olive bg-olive" },
+] as const;
+
+type HabitRowAccent = (typeof HABIT_ROW_ACCENTS)[number];
+
+/** Give rows different colours in display order, including across group breaks. */
+function habitRowAccentMap<T extends { id: string }>(habits: T[]) {
+  return new Map(
+    habits.map((habit, index) => [
+      habit.id,
+      HABIT_ROW_ACCENTS[index % HABIT_ROW_ACCENTS.length]!,
+    ]),
+  );
+}
 
 const MONTH_ABBR = [
   "Jan",
@@ -73,10 +89,10 @@ function HabitLabel({
   );
 }
 
-/** A tinted, tappable completion cell — a star that fills in when done. */
+/** A rounded completion box that fills with the row colour and reveals a star. */
 function DayDot({
   done,
-  time,
+  accent,
   isToday,
   big = false,
   disabled,
@@ -84,7 +100,7 @@ function DayDot({
   label,
 }: {
   done: boolean;
-  time: string;
+  accent: HabitRowAccent;
   isToday: boolean;
   big?: boolean;
   disabled: boolean;
@@ -97,21 +113,25 @@ function DayDot({
       disabled={disabled}
       onClick={onClick}
       aria-label={label}
-      className="grid place-items-center p-px enabled:cursor-pointer disabled:cursor-default"
+      aria-pressed={done}
+      className={cn(
+        "grid place-items-center rounded-md border transition-[background-color,border-color,transform] enabled:cursor-pointer enabled:hover:scale-105 disabled:cursor-default",
+        big ? "size-8 sm:size-9" : "size-5 sm:size-6",
+        done ? accent.done : accent.idle,
+        !big && isToday && "ring-1 ring-focus ring-offset-1",
+        disabled && !done && "opacity-40",
+      )}
     >
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className={cn(
-          "transition-colors",
-          big ? "size-8 sm:size-9" : "size-5",
-          done ? (TIME_TEXT[time] ?? "text-olive") : "text-black/[0.12]",
-          !big && isToday && "rounded-full ring-1 ring-focus",
-          disabled && !done && "opacity-40",
-        )}
+        className={cn(big ? "size-4 sm:size-5" : "size-3 sm:size-3.5", !done && "opacity-30")}
       >
         <path
-          fill="currentColor"
+          fill={done ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth={done ? 0 : 1.8}
+          strokeLinejoin="round"
           d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"
         />
       </svg>
@@ -120,8 +140,8 @@ function DayDot({
 }
 
 /**
- * Habit tracker with a 15-day or Week view. One row per habit, one dot per day;
- * tap any past day to tick it off or undo it.
+ * Habit tracker with a 15-day or Week view. One coloured row per habit, one
+ * star box per day; tap any past day to tick it off or undo it.
  */
 export function HabitMonthGrid() {
   const [view, setView] = useState<"days" | "week">("days");
@@ -203,8 +223,7 @@ export function HabitMonthGrid() {
       )}
 
       <p className="mt-2 font-serif text-xs text-black/40">
-        Tap any past day to tick it off or undo it — today's column is framed. Cells are coloured by
-        time of day: gold morning, clay afternoon, green evening.
+        Tap any past day to fill its star box or undo it — today's column is framed.
       </p>
     </section>
   );
@@ -271,7 +290,9 @@ function WindowView({
     queryFn: () => fetchRange({ data: { start, end } }),
   });
 
-  const groups = groupHabits(data ? [...data.habits].sort((a, b) => b.days.length - a.days.length) : [], grouping, filter);
+  const sorted = data ? [...data.habits].sort((a, b) => b.days.length - a.days.length) : [];
+  const groups = groupHabits(sorted, grouping, filter);
+  const rowAccents = habitRowAccentMap(sorted);
 
   return (
     <>
@@ -322,6 +343,7 @@ function WindowView({
                   </tr>,
                   ...group.habits.map((habit) => {
                     const done = new Set(habit.days);
+                    const accent = rowAccents.get(habit.id) ?? HABIT_ROW_ACCENTS[0];
                     return (
                       <tr key={habit.id}>
                         <td className="sticky left-0 w-px bg-white pr-2">
@@ -331,7 +353,7 @@ function WindowView({
                           <td key={date}>
                             <DayDot
                               done={done.has(date)}
-                              time={habit.time_of_day}
+                              accent={accent}
                               isToday={date === today}
                               disabled={toggle.isPending}
                               onClick={() =>
@@ -394,6 +416,7 @@ function WeekView({
   const todayIdx = dates.indexOf(today); // -1 when viewing another week
   const sorted = data ? [...data.habits].sort((a, b) => b.days.length - a.days.length) : [];
   const groups = groupHabits(sorted, grouping, filter);
+  const rowAccents = habitRowAccentMap(sorted);
 
   return (
     <>
@@ -454,6 +477,7 @@ function WeekView({
                 <p className="pt-3 font-heading text-xs text-olive">{group.label}</p>
                 {group.habits.map((habit, ri) => {
                   const done = new Set(habit.days);
+                  const accent = rowAccents.get(habit.id) ?? HABIT_ROW_ACCENTS[0];
                   return (
                     <div
                       key={habit.id}
@@ -472,7 +496,7 @@ function WeekView({
                             <div key={date} className="flex justify-center">
                               <DayDot
                                 done={done.has(date)}
-                                time={habit.time_of_day}
+                                accent={accent}
                                 isToday={date === today}
                                 big
                                 disabled={isFuture || toggle.isPending}
