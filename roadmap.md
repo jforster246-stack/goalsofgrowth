@@ -51,3 +51,4 @@
 - [x] Rename "Big Dreams" to "Yearly Pillars" everywhere (menu, page titles, new-pillar form, dialogs, landing/auth copy).
 
 - [x] Show the goals for the year on each pillar preview card (list + grid, both font styles); rows open that goal.
+- [x] Goals with no steps say "This goal requires reflection and reminders, not action." under Next steps.
