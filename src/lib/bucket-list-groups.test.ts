@@ -44,14 +44,15 @@ test("a pinned bucket list item leads the page and the rest keep their saved ord
   deepStrictEqual(sections.active.map((item) => item.id), ["first", "third"]);
 });
 
-test("a pinned item that is already ticked off still leads the page", () => {
+test("Watch Inside Out 2 moves under Done even when it is pinned", () => {
   const items = [
     { id: "open", done: false, pinned_at: null },
     { id: "watched", done: true, pinned_at: "2026-03-09T12:00:00Z" },
   ];
   const sections = bucketListSections(items);
-  deepStrictEqual(sections.pinned.map((item) => item.id), ["watched"]);
-  deepStrictEqual(sections.completed, []);
+  deepStrictEqual(sections.pinned, []);
+  deepStrictEqual(sections.active.map((item) => item.id), ["open"]);
+  deepStrictEqual(sections.completed.map((item) => item.id), ["watched"]);
 });
 
 test("a pin keeps its item at the top however old the pin is", () => {

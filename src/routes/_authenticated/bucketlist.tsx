@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Pencil, Plus, Search, Shuffle, Trash2, X } from "lucide-react";
 import { bucketListGroups, bucketListSections, filterBucketListItems } from "@/lib/bucket-list-groups";
 import { Button } from "@/components/ui/button";
@@ -93,7 +93,7 @@ function BucketListBody({ items }: { items: Item[] }) {
   const revealRow = (id: string) => {
     const start = performance.now();
     const tryNow = () => {
-      const el = document.getElementById(`bucket-item-${id}`);
+      const el = document.querySelector(`#completed-bucket-items #bucket-item-${id}`);
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
@@ -102,6 +102,18 @@ function BucketListBody({ items }: { items: Item[] }) {
     };
     requestAnimationFrame(tryNow);
   };
+
+  // Also reveal completions saved through the shared item details dialog.
+  const previousDone = useRef(new Set(items.filter((item) => item.done).map((item) => item.id)));
+  useEffect(() => {
+    const justDone = items.find((item) => item.done && !previousDone.current.has(item.id));
+    previousDone.current = new Set(items.filter((item) => item.done).map((item) => item.id));
+    if (justDone) {
+      setShowDone(true);
+      setChosen((current) => current === justDone.id ? null : current);
+      revealRow(justDone.id);
+    }
+  }, [items]);
 
   const toggleM = useMutation({
     mutationFn: (v: { id: string; done: boolean }) => update({ data: v }),
