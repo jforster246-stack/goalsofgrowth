@@ -1,7 +1,7 @@
 /** Font styles the user can switch between under settings (independent of colour theme). */
 import { useSyncExternalStore } from "react";
 
-export type FontStyle = "traditional" | "modern" | "pixel" | "system";
+export type FontStyle = "traditional" | "modern" | "pixel" | "typewriter" | "system";
 
 export const FONTS: { id: FontStyle; label: string; blurb: string; sample: string }[] = [
   {
@@ -21,6 +21,12 @@ export const FONTS: { id: FontStyle; label: string; blurb: string; sample: strin
     label: "Pixel",
     blurb: "Pixel headings at one weight, Inter for paragraph text",
     sample: "VT323, ui-monospace, monospace",
+  },
+  {
+    id: "typewriter",
+    label: "Typewriter",
+    blurb: "Typewriter headings, DM Sans for paragraph text",
+    sample: "'Special Elite', ui-serif, serif",
   },
   {
     id: "system",

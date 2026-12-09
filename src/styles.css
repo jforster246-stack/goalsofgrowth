@@ -554,6 +554,14 @@ html:root[data-theme="flora"] {
 :root[data-font="modern"] .text-\[40px\] { font-size: 32px; }
 :root[data-font="modern"] .text-\[44px\] { font-size: 35.2px; }
 
+/* Typewriter font style — Special Elite headings, DM Sans body text. */
+:root[data-font="typewriter"] {
+  --font-display: "Special Elite", ui-serif, Georgia, serif;
+  --font-heading: "Special Elite", ui-serif, Georgia, serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
 /*
  * Pixel font style — VT323 for headings and subheadings only. Body and
  * paragraph text stay Inter so long-form reading stays legible.
