@@ -21,6 +21,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           artwork_id: number
           created_at?: string
@@ -49,6 +50,7 @@ export type Database = {
           tags: string[]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accent?: string | null
           archived_at?: string | null
@@ -92,6 +94,7 @@ export type Database = {
           photo_path: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_time?: string | null
           created_at?: string
@@ -131,6 +134,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -156,6 +160,7 @@ export type Database = {
           size: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -179,6 +184,7 @@ export type Database = {
           position: number
           text: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           created_at?: string
@@ -215,6 +221,7 @@ export type Database = {
           text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -245,6 +252,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -274,6 +282,7 @@ export type Database = {
           position: number
           text: string
         }
+        ComputedFields: never
         Insert: {
           checklist_id: string
           created_at?: string
@@ -310,6 +319,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string | null
@@ -343,6 +353,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account?: string | null
           amount?: number
@@ -376,6 +387,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           pay_anchor?: string | null
           pay_cycle?: string
@@ -398,6 +410,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           artwork_id: number
           created_at?: string
@@ -421,18 +434,21 @@ export type Database = {
           created_at: string
           icon: string | null
           id: string
+          parent_id: string | null
           position: number
           title: string
           user_id: string | null
           vision: string | null
           why: string | null
         }
+        ComputedFields: never
         Insert: {
           accent?: string
           archived_at?: string | null
           created_at?: string
           icon?: string | null
           id?: string
+          parent_id?: string | null
           position?: number
           title: string
           user_id?: string | null
@@ -445,13 +461,22 @@ export type Database = {
           created_at?: string
           icon?: string | null
           id?: string
+          parent_id?: string | null
           position?: number
           title?: string
           user_id?: string | null
           vision?: string | null
           why?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "goals_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       habit_completions: {
         Row: {
@@ -460,6 +485,7 @@ export type Database = {
           habit_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           completed_on: string
           created_at?: string
@@ -498,6 +524,7 @@ export type Database = {
           time_of_day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           created_at?: string
@@ -544,6 +571,7 @@ export type Database = {
           step_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes?: number | null
@@ -596,6 +624,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           created_at?: string
@@ -640,6 +669,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -665,19 +695,20 @@ export type Database = {
       observatory_progress: {
         Row: {
           baseline: number | null
-          revealed: Json
+          revealed: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           baseline?: number | null
-          revealed?: Json
+          revealed?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
           baseline?: number | null
-          revealed?: Json
+          revealed?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -695,6 +726,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: string
@@ -721,17 +753,18 @@ export type Database = {
       }
       planner_reset_drafts: {
         Row: {
-          draft: Json
+          draft: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          draft: Json
+          draft: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          draft?: Json
+          draft?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -739,29 +772,30 @@ export type Database = {
       }
       planner_weeks: {
         Row: {
-          audit: Json
+          audit: NonNullable<Json>
           completed_at: string | null
           created_at: string
           id: string
-          reflections: Json
+          reflections: NonNullable<Json>
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
-          audit?: Json
+          audit?: NonNullable<Json>
           completed_at?: string | null
           created_at?: string
           id?: string
-          reflections?: Json
+          reflections?: NonNullable<Json>
           user_id?: string
           week_start: string
         }
         Update: {
-          audit?: Json
+          audit?: NonNullable<Json>
           completed_at?: string | null
           created_at?: string
           id?: string
-          reflections?: Json
+          reflections?: NonNullable<Json>
           user_id?: string
           week_start?: string
         }
@@ -779,6 +813,7 @@ export type Database = {
           longest_streak: number
           streak_count: number
         }
+        ComputedFields: never
         Insert: {
           bonus_stamps?: number
           created_at?: string
@@ -816,6 +851,7 @@ export type Database = {
           target_date: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string | null
@@ -852,6 +888,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accent?: string
           earned_at?: string
@@ -882,6 +919,7 @@ export type Database = {
           position: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           completed_on?: string | null
           created_at?: string
@@ -922,6 +960,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accent?: string | null
           achieved_on?: string
@@ -951,7 +990,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_unowned_goals: { Args: never; Returns: number }
+      claim_unowned_goals: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       [_ in never]: never

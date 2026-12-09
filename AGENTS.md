@@ -35,3 +35,5 @@
 - Moongrove groups completed goals and logged wins together using saved achievement months, newest first, with undated goals kept separately; the browser-safe grouping preserves historical records without inventing completion dates.
 
 - Page navigation: the signed-in guard uses the local session (getSession), not a network getUser call, and queries default to a 30s staleTime with intent preloading. Why: page changes felt slow; server functions still verify tokens.
+
+- Big dreams hold goals for the year via goals.parent_id; listGoals returns only top-level dreams (with their children's steps merged for progress), and a goal page shows either its year goals (dream) or its steps (child). Why: pillars break into yearly goals, which break into steps.

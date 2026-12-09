@@ -134,7 +134,6 @@ function GoalsListPage() {
       ) : (
         <div className="mt-4 space-y-4 pb-4">
           <GoalTally />
-          <NextStepTodoList goals={order} />
           {/* The view toggle sits right above the cards it controls, so tapping
               it visibly changes the adjacent section. */}
           <div className="flex items-center justify-between gap-3 pt-2">

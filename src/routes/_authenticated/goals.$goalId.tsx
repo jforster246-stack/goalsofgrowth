@@ -1,8 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
-import { GripVertical, Pencil } from "lucide-react";
+import { ChevronRight, GripVertical, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppShell, useAppShell } from "@/components/app-shell";
 import { accentOf, localToday } from "@/components/goal-ui";
@@ -19,6 +19,7 @@ import { Loading } from "@/components/loading";
 import { goalQueryOptions } from "@/lib/goal-queries";
 import {
   addStep,
+  createGoal,
   deleteGoal,
   deleteStep,
   reorderSteps,
@@ -68,7 +69,7 @@ function GoalDetailPage() {
   const { data: goal, isPending } = useQuery(goalQueryOptions(goalId));
 
   return (
-    <AppShell backTo="/overview">
+    <AppShell backTo="/goals">
       {isPending || !goal ? (
         <Loading />
       ) : (
@@ -86,7 +87,18 @@ function GoalDetailBody({
   goal,
   goalId,
 }: {
-  goal: HomeGoal & { why?: string | null; vision?: string | null };
+  goal: HomeGoal & {
+    why?: string | null;
+    vision?: string | null;
+    parent_id?: string | null;
+    parent?: { id: string; title: string } | null;
+    children?: {
+      id: string;
+      title: string;
+      archived_at: string | null;
+      steps: { id: string; done: boolean }[];
+    }[];
+  };
   goalId: string;
 }) {
   const queryClient = useQueryClient();
@@ -176,7 +188,10 @@ function GoalDetailBody({
     mutationFn: () => deleteGoal({ data: { id: goalId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals"] });
-      navigate({ to: "/overview", replace: true });
+      if (goal.parent_id) {
+        queryClient.invalidateQueries({ queryKey: ["goal", goal.parent_id] });
+        navigate({ to: "/goals/$goalId", params: { goalId: goal.parent_id }, replace: true });
+      } else navigate({ to: "/goals", replace: true });
     },
   });
 
@@ -226,7 +241,18 @@ function GoalDetailBody({
         </button>
       </div>
 
-      {/* Steps */}
+      {goal.parent && (
+        <p className="-mt-2 text-center font-heading text-xs tracking-wide text-muted-foreground">
+          A goal for{" "}
+          <Link to="/goals/$goalId" params={{ goalId: goal.parent.id }} className="text-olive underline-offset-2 hover:underline">
+            {goal.parent.title}
+          </Link>
+        </p>
+      )}
+
+      {!goal.parent_id ? (
+        <YearGoals dreamId={goal.id} goals={goal.children ?? []} accent={accent} />
+      ) : (
       <section>
         <p className="font-heading text-sm text-olive">Next steps:</p>
 
@@ -282,6 +308,7 @@ function GoalDetailBody({
           </form>
         </div>
       </section>
+      )}
 
       {/* Why */}
       <section className="rounded-2xl bg-white p-5 shadow-sm">
@@ -316,7 +343,7 @@ function GoalDetailBody({
       </section>
 
       {/* Completed steps — ticked items collect here */}
-      {doneSteps.length > 0 && (
+      {goal.parent_id && doneSteps.length > 0 && (
         <section>
           <p className="font-heading text-sm text-olive">
             Completed steps
@@ -361,7 +388,7 @@ function GoalDetailBody({
         onClick={() => deleteGoalMutation.mutate()}
         className="w-full py-2 font-heading text-sm text-black/40 transition-colors hover:text-black/70"
       >
-        Delete this dream
+        {goal.parent_id ? "Delete this goal" : "Delete this dream"}
       </button>
 
       <GoalCompletePrompt goal={promptGoal} onClose={() => setPromptGoal(null)} />
@@ -394,6 +421,77 @@ function GoalDetailBody({
         <GoalEditModal goal={goal} onClose={() => setEditOpen(false)} />
       )}
     </div>
+  );
+}
+
+/** A big dream's goals for the year; each opens its own page of steps. */
+function YearGoals({
+  dreamId,
+  goals,
+  accent,
+}: {
+  dreamId: string;
+  goals: { id: string; title: string; steps: { id: string; done: boolean }[] }[];
+  accent: { deep: string; surface: string };
+}) {
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState("");
+  const add = useMutation({
+    mutationFn: (title: string) => createGoal({ data: { title, parentId: dreamId } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["goal", dreamId] });
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
+    },
+  });
+  return (
+    <section>
+      <p className="font-heading text-sm text-olive">Goals for the year</p>
+      <div className="mt-4 space-y-2">
+        {goals.map((g) => {
+          const done = g.steps.filter((s) => s.done).length;
+          return (
+            <Link
+              key={g.id}
+              to="/goals/$goalId"
+              params={{ goalId: g.id }}
+              className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm transition-transform hover:-translate-y-0.5"
+            >
+              <span className="min-w-0 flex-1 font-serif text-sm text-black">{g.title}</span>
+              <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                {g.steps.length ? `${done}/${g.steps.length}` : "No steps yet"}
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
+          );
+        })}
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const v = draft.trim();
+          if (!v || add.isPending) return;
+          add.mutate(v);
+          setDraft("");
+        }}
+        className="mt-2 flex items-center gap-2 pt-1"
+      >
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Add a goal for the year…"
+          maxLength={140}
+          aria-label="Add a goal for the year"
+          className="min-w-0 flex-1 rounded-2xl bg-black/5 px-4 py-3 font-serif text-sm placeholder:text-black/40 focus:outline-none focus:ring-1 focus:ring-olive/40"
+        />
+        <button
+          type="submit"
+          disabled={!draft.trim()}
+          className="shrink-0 rounded-2xl bg-sage/60 px-6 py-3 font-heading text-sm text-white transition-colors hover:bg-sage/80 disabled:opacity-40"
+        >
+          Add
+        </button>
+      </form>
+    </section>
   );
 }
 

@@ -407,6 +407,13 @@
       "when": 1796097540102,
       "tag": "0057_bucket_list_pinned",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796777484464,
+      "tag": "0058_goal_parent",
+      "breakpoints": true
     }
   ]
 }

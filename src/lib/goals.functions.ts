@@ -167,10 +167,18 @@ export const listGoals = createServerFn({ method: "GET" })
     if (stepsResult.error) throw new Error(stepsResult.error.message);
 
     const steps = stepsResult.data ?? [];
-    return (goalsResult.data ?? []).map((goal) => ({
-      ...goal,
-      steps: steps.filter((step) => step.goal_id === goal.id),
-    }));
+    const all = goalsResult.data ?? [];
+    // Only big dreams are listed; each carries its own steps plus the steps of
+    // its goals for the year, so progress and "next step" span the whole dream.
+    return all
+      .filter((goal) => !goal.parent_id)
+      .map((goal) => {
+        const childIds = new Set(all.filter((c) => c.parent_id === goal.id).map((c) => c.id));
+        return {
+          ...goal,
+          steps: steps.filter((step) => step.goal_id === goal.id || childIds.has(step.goal_id)),
+        };
+      });
   });
 
 export const createGoal = createServerFn({ method: "POST" })
@@ -181,6 +189,7 @@ export const createGoal = createServerFn({ method: "POST" })
         title: z.string().trim().min(1).max(140),
         accent: z.enum(ACCENTS).optional(),
         icon: z.string().trim().max(40).optional(),
+        parentId: z.string().uuid().optional(),
       })
       .parse(data),
   )
@@ -205,6 +214,7 @@ export const createGoal = createServerFn({ method: "POST" })
         icon: data.icon || null,
         position,
         user_id: context.userId,
+        parent_id: data.parentId ?? null,
       })
       .select()
       .single();
@@ -389,7 +399,25 @@ export const getGoal = createServerFn({ method: "GET" })
     if (goalResult.error) throw new Error(goalResult.error.message);
     if (stepsResult.error) throw new Error(stepsResult.error.message);
     if (!goalResult.data) throw new Error("Goal not found");
-    return { ...goalResult.data, steps: stepsResult.data ?? [] };
+    const goal = goalResult.data;
+    const [childrenResult, parentResult] = await Promise.all([
+      supabase
+        .from("goals")
+        .select("id, title, accent, icon, archived_at, position, steps(id, done)")
+        .eq("parent_id", data.id)
+        .order("position", { ascending: true })
+        .order("created_at", { ascending: true }),
+      goal.parent_id
+        ? supabase.from("goals").select("id, title").eq("id", goal.parent_id).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+    ]);
+    if (childrenResult.error) throw new Error(childrenResult.error.message);
+    return {
+      ...goal,
+      steps: stepsResult.data ?? [],
+      children: childrenResult.data ?? [],
+      parent: parentResult.data ?? null,
+    };
   });
 
 export const updateGoalDetails = createServerFn({ method: "POST" })

@@ -46,3 +46,4 @@
 - [x] Make the This week habit strip fill with the dream-card moon instead of a pill bar; verify desktop and phone.
 - [x] Show Moongrove months as a grid of recent-win style cards; verify desktop and phone.
 - [x] Keep selected menu items and highlighted text legible in every colour theme.
+- [x] Turn the 8 Self-Possession 2027 pillars into big dreams with 8 clickable goals each; remove old dreams and the Next steps section.
