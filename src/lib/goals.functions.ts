@@ -187,6 +187,7 @@ export const listGoals = createServerFn({ method: "GET" })
               title: child.title,
               done: own.filter((step) => step.done).length,
               total: own.length,
+              steps: own.map(({ id, title, done }) => ({ id, title, done })),
             };
           }),
         };

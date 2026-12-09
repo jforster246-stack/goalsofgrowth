@@ -14,7 +14,7 @@ export type HomeGoal = {
   icon?: string | null;
   steps: { id: string; title: string; done: boolean }[];
   /** A pillar's goals for the year, with how many of their own steps are ticked. */
-  yearGoals?: { id: string; title: string; done: number; total: number }[] | undefined;
+  yearGoals?: { id: string; title: string; done: number; total: number; steps?: { id: string; title: string; done: boolean }[] }[] | undefined;
 };
 
 /** Hollow six-pointed star, tinted via `text-*` + currentColor. */

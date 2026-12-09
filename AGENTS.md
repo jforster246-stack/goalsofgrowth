@@ -37,3 +37,5 @@
 - Page navigation: the signed-in guard uses the local session (getSession), not a network getUser call, and queries default to a 30s staleTime with intent preloading. Why: page changes felt slow; server functions still verify tokens.
 
 - Yearly pillars hold goals for the year via goals.parent_id; listGoals returns only top-level pillars (with their children's steps merged for progress), and a goal page shows either its year goals (pillar) or its steps (child). Why: pillars break into yearly goals, which break into steps.
+
+- Pillar dropdowns use YearGoalContainers; listGoals supplies each child's ordered steps, and nextGoalSteps selects three unfinished steps without changing saved data. Why: expandable previews must agree with the full goal's remaining work.

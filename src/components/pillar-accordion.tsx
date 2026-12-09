@@ -6,10 +6,10 @@ import {
   GoalCardActions,
   MoonPhase,
   StepActionButtons,
-  YearGoalList,
   type HomeGoal,
 } from "@/components/home-cards";
 import { cn } from "@/lib/utils";
+import { YearGoalContainers } from "@/components/year-goal-containers";
 
 /**
  * A yearly pillar as an accordion row. The header keeps the pillar's moon and
@@ -94,12 +94,10 @@ export function PillarAccordion({
                   <p className="border-t border-black/5 pt-3 font-heading text-[10px] tracking-[0.12em] text-[#928e9d]">
                     Goals for the year
                   </p>
-                  <YearGoalList
+                  <YearGoalContainers
                     goals={goals}
                     accent={accent}
-                    columns={2}
                     onOpenGoal={onOpenGoal}
-                    className="mt-2"
                   />
                 </>
               )}
