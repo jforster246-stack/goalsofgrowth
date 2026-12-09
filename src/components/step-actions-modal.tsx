@@ -80,23 +80,23 @@ export function StepActionsModal({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => {
-                onToggle();
-                onClose();
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-sage/60 py-3.5 font-heading text-sm text-white transition-colors hover:bg-sage/80"
-            >
-              <Check className="size-5" strokeWidth={2} />
-              {done ? "Mark not done" : "Mark as done"}
-            </button>
-
-            <button
-              type="button"
               onClick={() => onAddAsHabit(title)}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-black/5 py-3.5 font-heading text-sm text-black/70 transition-colors hover:bg-black/10"
             >
               <Repeat className="size-5" strokeWidth={2} />
               Add this as a habit
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onToggle();
+                onClose();
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-sage/60 py-3.5 font-heading text-sm text-black transition-colors hover:bg-sage/80"
+            >
+              <Check className="size-5" strokeWidth={2} />
+              {done ? "Mark not done" : "Mark as done"}
             </button>
           </div>
 
