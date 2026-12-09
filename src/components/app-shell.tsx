@@ -348,8 +348,9 @@ function SideLink({ to, icon: Icon, label }: { to: string; icon: typeof House; l
   return (
     <Link
       to={to}
-      className={`${base} text-muted-foreground hover:bg-muted/50`}
-      activeProps={{ className: `${base} bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)]` }}
+      className={base}
+      inactiveProps={{ className: "text-muted-foreground hover:bg-muted/50" }}
+      activeProps={{ className: "bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)]" }}
     >
       <Icon className="size-5" strokeWidth={2} />
       {label}
@@ -397,8 +398,9 @@ function BottomNav({ onOpenSettings }: { onOpenSettings: () => void }) {
             <Link
               key={to}
               to={to}
-              className={`${itemClass} text-muted-foreground ${className ?? ""}`}
-              activeProps={{ className: `${itemClass} text-olive ${className ?? ""}` }}
+              className={`${itemClass} ${className ?? ""}`}
+              inactiveProps={{ className: "text-muted-foreground" }}
+              activeProps={{ className: "text-olive" }}
             >
               <Icon className="size-5" strokeWidth={2} />
               {label}

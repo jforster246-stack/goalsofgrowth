@@ -586,3 +586,9 @@ html:root[data-theme="notes"] {
 .tile-pink {
   background: var(--s-tile);
 }
+
+/* Highlighted text uses the theme's primary colour with white text so it stays legible in every colourway. */
+::selection {
+  background-color: var(--color-olive);
+  color: #ffffff;
+}
