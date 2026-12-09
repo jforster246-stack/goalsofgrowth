@@ -10,6 +10,7 @@ import { Stamp } from "@/components/stamp";
 import { type Accent } from "@/components/goal-ui";
 import { StampStyleEditor } from "@/components/stamp-style-editor";
 import { WinFormModal, winStampStyle, type EditableWin } from "@/components/win-form-modal";
+import { WinDetailModal } from "@/components/win-detail-modal";
 import { goalsQueryOptions, stampsQueryOptions, winsQueryOptions } from "@/lib/goal-queries";
 import { updateStamp } from "@/lib/stamps.functions";
 import { updateGoalDetails } from "@/lib/goals.functions";
@@ -42,6 +43,7 @@ function GalleryPage() {
   const { data: wins } = useQuery(winsQueryOptions);
   const [adding, setAdding] = useState(false);
   const [editingWin, setEditingWin] = useState<EditableWin | null>(null);
+  const [viewingWin, setViewingWin] = useState<EditableWin | null>(null);
   const [detailGoal, setDetailGoal] = useState<{ stamp: StampView; goal?: GalleryGoal | undefined } | null>(null);
   const goalStamps = mergeStamps(stamps, goals);
   type Achievement = { kind: "goal"; stamp: StampView; date: string | null } | { kind: "win"; win: EditableWin; date: string };
@@ -82,7 +84,7 @@ function GalleryPage() {
                 return (
                   <li key={item.kind === "goal" ? `goal-${item.stamp.key}` : `win-${item.win.id}`} className="flex">
                     <Button variant="ghost" aria-label={`${item.kind === "goal" ? "Goal" : "Win"}: ${title}`}
-                      onClick={() => item.kind === "goal" ? setDetailGoal({ stamp: item.stamp, goal: goals?.find((goal) => goal.id === item.stamp.goalId) }) : setEditingWin(item.win)}
+                      onClick={() => item.kind === "goal" ? setDetailGoal({ stamp: item.stamp, goal: goals?.find((goal) => goal.id === item.stamp.goalId) }) : setViewingWin(item.win)}
                       className={cn(
                         "card-win h-full w-full min-w-0 flex-col items-center gap-2 whitespace-normal rounded-3xl p-5 text-center text-card-foreground hover:bg-[image:var(--s-win)]",
                         CARD_LIFT,
@@ -105,6 +107,13 @@ function GalleryPage() {
       </div>
       {adding && <WinFormModal onClose={() => setAdding(false)} />}
       {editingWin && <WinFormModal win={editingWin} onClose={() => setEditingWin(null)} />}
+      {viewingWin && (
+        <WinDetailModal
+          win={viewingWin}
+          onEdit={() => { setEditingWin(viewingWin); setViewingWin(null); }}
+          onClose={() => setViewingWin(null)}
+        />
+      )}
       {detailGoal && <GoalInfoModal stamp={detailGoal.stamp} goal={detailGoal.goal} saving={saveStyle.isPending}
         onSave={(icon, accent) => saveStyle.mutate({ stamp: detailGoal.stamp, icon, accent })}
         onClose={() => setDetailGoal(null)} />}

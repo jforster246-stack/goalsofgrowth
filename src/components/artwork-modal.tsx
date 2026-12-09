@@ -20,10 +20,12 @@ export function ModalShell({
   title,
   onClose,
   children,
+  headerAction,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  headerAction?: React.ReactNode | undefined;
 }) {
   return (
     <div
@@ -35,15 +37,18 @@ export function ModalShell({
         className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-background p-6 shadow-xl [animation:rise_0.25s_both] sm:rounded-3xl"
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl leading-none text-black">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="grid size-9 place-items-center rounded-full text-black/50 transition-colors hover:bg-black/5 hover:text-black"
-          >
-            <X className="size-5" />
-          </button>
+          <h2 className="font-display text-2xl leading-none text-foreground">{title}</h2>
+          <div className="flex items-center gap-1">
+            {headerAction}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
         </div>
         {children}
       </div>
