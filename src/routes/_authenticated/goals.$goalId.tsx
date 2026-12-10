@@ -19,15 +19,19 @@ import { HabitFormModal } from "@/components/habit-form-modal";
 import { Loading } from "@/components/loading";
 import { goalQueryOptions } from "@/lib/goal-queries";
 import {
+  addGoalNote,
   addStep,
   createGoal,
   deleteGoal,
+  deleteGoalNote,
   deleteStep,
   reorderSteps,
   toggleStep,
   updateGoalDetails,
   updateStep,
 } from "@/lib/goals.functions";
+
+type GoalNote = { id: string; body: string; created_at: string };
 
 type Step = HomeGoal["steps"][number];
 
@@ -93,6 +97,7 @@ function GoalDetailBody({
     vision?: string | null;
     parent_id?: string | null;
     parent?: { id: string; title: string } | null;
+    notes?: GoalNote[];
     children?: {
       id: string;
       title: string;
@@ -311,6 +316,9 @@ function GoalDetailBody({
       </section>
       )}
 
+      {/* Notes — a dated log the user can add to over time */}
+      <GoalNotes goalId={goalId} notes={goal.notes ?? []} />
+
       {/* Why */}
       <section className="rounded-2xl bg-white p-5 shadow-sm">
         <label htmlFor="goal-why" className="font-heading text-sm text-olive">
@@ -424,6 +432,107 @@ function GoalDetailBody({
         <GoalEditModal goal={goal} onClose={() => setEditOpen(false)} />
       )}
     </div>
+  );
+}
+
+/** Formats a note's timestamp as a plain date, e.g. "10 Dec 2026". */
+function formatNoteDate(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/** A dated, running log of notes on a goal. Each note records the day it was added. */
+function GoalNotes({
+  goalId,
+  notes,
+}: {
+  goalId: string;
+  notes: GoalNote[];
+}) {
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState("");
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: ["goal", goalId] });
+
+  const add = useMutation({
+    mutationFn: (body: string) => addGoalNote({ data: { goalId, body } }),
+    onSuccess: () => {
+      refresh();
+      setDraft("");
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteGoalNote({ data: { id } }),
+    onSuccess: refresh,
+  });
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = draft.trim();
+    if (!value || add.isPending) return;
+    add.mutate(value);
+  };
+
+  return (
+    <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <p className="font-heading text-sm text-olive">Notes</p>
+
+      <form onSubmit={submit} className="mt-3">
+        <textarea
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          rows={3}
+          maxLength={4000}
+          placeholder="Jot a note: how it's going, a thought, something you noticed…"
+          className="w-full resize-y rounded-2xl bg-black/5 px-4 py-3 font-serif text-sm leading-relaxed placeholder:text-black/40 focus:outline-none focus:ring-1 focus:ring-olive/40"
+        />
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <span className="font-serif text-xs text-black/40">
+            {add.isError
+              ? "Could not save just yet. Try again in a moment."
+              : "The date is saved with each note."}
+          </span>
+          <button
+            type="submit"
+            disabled={!draft.trim() || add.isPending}
+            className="shrink-0 rounded-2xl bg-sage/60 px-6 py-2.5 font-heading text-sm text-white transition-colors hover:bg-sage/80 disabled:opacity-40"
+          >
+            {add.isPending ? "Adding…" : "Add note"}
+          </button>
+        </div>
+      </form>
+
+      {notes.length > 0 && (
+        <ul className="mt-5 space-y-3">
+          {notes.map((n) => (
+            <li key={n.id} className="rounded-2xl bg-black/[0.03] p-4">
+              <div className="flex items-start justify-between gap-3">
+                <time className="font-heading text-xs tracking-wide text-black/45">
+                  {formatNoteDate(n.created_at)}
+                </time>
+                <button
+                  type="button"
+                  onClick={() => remove.mutate(n.id)}
+                  disabled={remove.isPending}
+                  aria-label="Delete note"
+                  className="-mt-1 -mr-1 grid size-6 shrink-0 place-items-center rounded-full text-black/25 transition-colors hover:bg-black/5 hover:text-black/60"
+                >
+                  ×
+                </button>
+              </div>
+              <p className="mt-1 whitespace-pre-wrap break-words font-serif text-sm leading-relaxed text-black">
+                {n.body}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -909,6 +909,36 @@ export type Database = {
         }
         Relationships: []
       }
+      goal_notes: {
+        Row: {
+          body: string
+          created_at: string
+          goal_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          goal_id: string
+          id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          goal_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goal_notes_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       steps: {
         Row: {
           completed_on: string | null

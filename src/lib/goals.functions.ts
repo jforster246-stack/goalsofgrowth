@@ -406,7 +406,7 @@ export const getGoal = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }) => {
     const supabase = context.supabase;
-    const [goalResult, stepsResult] = await Promise.all([
+    const [goalResult, stepsResult, notesResult] = await Promise.all([
       supabase.from("goals").select("*").eq("id", data.id).maybeSingle(),
       supabase
         .from("steps")
@@ -414,10 +414,18 @@ export const getGoal = createServerFn({ method: "GET" })
         .eq("goal_id", data.id)
         .order("position", { ascending: true })
         .order("created_at", { ascending: true }),
+      supabase
+        .from("goal_notes")
+        .select("id, body, created_at")
+        .eq("goal_id", data.id)
+        .order("created_at", { ascending: false }),
     ]);
     if (goalResult.error) throw new Error(goalResult.error.message);
     if (stepsResult.error) throw new Error(stepsResult.error.message);
     if (!goalResult.data) throw new Error("Goal not found");
+    // Tolerate the notes table not existing yet (migration applied by Lovable
+    // on sync): the goal page must still load, just without notes.
+    const notes = notesResult.error ? [] : (notesResult.data ?? []);
     const goal = goalResult.data;
     const [childrenResult, parentResult] = await Promise.all([
       supabase
@@ -434,9 +442,44 @@ export const getGoal = createServerFn({ method: "GET" })
     return {
       ...goal,
       steps: stepsResult.data ?? [],
+      notes,
       children: childrenResult.data ?? [],
       parent: parentResult.data ?? null,
     };
+  });
+
+/** Adds a dated note to a goal. created_at is the record of its date. */
+export const addGoalNote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        goalId: z.string().uuid(),
+        body: z.string().trim().min(1).max(4000),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    // Ownership is enforced by RLS through the parent goal (no user_id column).
+    const { data: note, error } = await context.supabase
+      .from("goal_notes")
+      .insert({ goal_id: data.goalId, body: data.body })
+      .select("id, body, created_at")
+      .single();
+    if (error) throw new Error(error.message);
+    return note;
+  });
+
+export const deleteGoalNote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("goal_notes")
+      .delete()
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 export const updateGoalDetails = createServerFn({ method: "POST" })
