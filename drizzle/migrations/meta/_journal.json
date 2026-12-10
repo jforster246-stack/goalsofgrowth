@@ -421,6 +421,13 @@
       "when": 1796869151371,
       "tag": "0059_create_goal_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796869575869,
+      "tag": "0060_create_goal_notes",
+      "breakpoints": true
     }
   ]
 }
