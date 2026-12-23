@@ -40,6 +40,7 @@ import { moodById, useTodayIntention } from "@/lib/mantras";
 import { CelestialBody } from "@/components/celestial-body";
 import { cn } from "@/lib/utils";
 import { dailyPick } from "@/lib/daily-pick";
+import { dailyPillarStep } from "@/lib/daily-pillar-step";
 import { PinnedBucketCard } from "@/components/pinned-bucket-card";
 
 
@@ -108,9 +109,9 @@ function OverviewPage() {
       ? (goals.find((g) => g.id === profile?.goal_of_day_id) ?? null)
       : null;
 
-  // One "next step" per goal, for every goal that has a step left to do.
+  // Any unfinished step from each pillar can be its nudge, fixed for today.
   const upcoming = goals
-    .map((goal) => ({ goal, next: goalProgress(goal).nextStep }))
+    .map((goal) => ({ goal, next: dailyPillarStep(goal.steps, today) }))
     .filter((row) => row.next);
 
   // Two random goals and one random win, fresh each day (never yesterday's
@@ -204,7 +205,7 @@ function OverviewPage() {
               ) : (
                 <div className="col-span-2 grid place-items-center rounded-3xl bg-white p-6 text-center text-sm text-muted-foreground shadow-sm">
                   {goals.length === 0
-                    ? "Add a pillar to see a next step here."
+                    ? "Add a pillar to see a step here."
                     : "You're all caught up — nice work."}
                 </div>
               )}
